@@ -1,0 +1,58 @@
+# Daymark · Customer Spending Insights
+
+Daymark shows how a fictional South African customer spent money across three months. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
+
+## Run locally
+
+Requires Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite, usually http://127.0.0.1:5173.
+
+To build and serve the production bundle locally:
+
+```sh
+npm run build
+HOST=127.0.0.1 npm start
+```
+
+Open http://127.0.0.1:8080. The server supports the `HOST` and `PORT` environment variables and exposes `/healthz`.
+
+## Test
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Unit tests check totals, calendar boundaries, comparisons, and filter intersection. Browser tests start the production server on an available localhost port and check period changes, keyboard-accessible controls, filtering, pagination, chart totals, and responsive layout. To use an installed Chromium-based browser, set `PLAYWRIGHT_CHROME_EXECUTABLE` to its executable path before running the browser tests.
+
+## Run with Docker
+
+```sh
+docker build -t daymark .
+docker run --rm -p 8080:8080 daymark
+```
+
+Open http://localhost:8080. The multi-stage build runs unit tests and type checks and ships the static assets with a non-root Node server. The server revalidates the HTML entry point, caches fingerprinted bundles, and exposes a container health check.
+
+## Chart implementation
+
+The weekly chart uses Apache ECharts, bundled locally, and adapts the [Awesome Dashboard Skill](https://github.com/shinwood/awesome-dashboard-skill) click-to-filter pattern to the React app. Week, category, and merchant filters intersect in the ledger. The summary and charts reflect the full selected month.
+
+## Project structure
+
+- `src/domain/` defines purchase and period types and computes the ledger, category shares, weekly totals, and previous-period comparisons. Amounts use integer cents. Dates are calendar days in `YYYY-MM-DD` format.
+- `src/data/` contains deterministic sample data. The dashboard accepts purchases and periods as inputs, so another data adapter can supply the same contracts.
+- `src/ui/` contains the React dashboard, navigation, chart and summary components, ledger, and localised formatting. The charts and ledger derive their values from the same purchase set. Ledger filters leave the period-wide figures intact.
+- `deploy/` contains the production static server. The application uses bundled assets and makes no external service requests.
+
+Weeks are date buckets of up to seven days starting on the first day of the selected month. The earliest fixture month has no previous-period comparison. Purchases represent outflows only. The dashboard ships synthetic data and does not connect to bank accounts.
+
+See [the product plan](docs/product-plan.md) and [the design handoff](docs/design.md) for scope and interaction details.
