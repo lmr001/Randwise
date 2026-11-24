@@ -99,6 +99,7 @@ h2 { font-size: 18px; font-weight: 725; line-height: 1.25; letter-spacing: -0.02
 .week-option { min-height: 44px; color: var(--accent); }
 .week-option[aria-pressed="true"] { background: var(--tint); }
 .weekly-details { margin-top: 2px; }
+.weekly-details-placeholder { min-height: 44px; }
 .weekly-details summary { width: fit-content; min-height: 44px; align-content: center; font-size: 13px; font-weight: 650; color: #006b98; }
 .weekly-details dl { display: grid; gap: 5px; padding: 8px 0 0; }
 .weekly-details dl > div { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
@@ -147,6 +148,13 @@ h2 { font-size: 18px; font-weight: 725; line-height: 1.25; letter-spacing: -0.02
 @media (max-width: 1040px) {
   .sidebar, .topbar-title { display: none; }
   .workspace { margin: 0; }
+  .workspace-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .workspace { --mobile-header-height: 118px; }
+  #main, #overview, #transactions { scroll-margin-top: calc(var(--mobile-header-height) + 12px); }
   .topbar { border: 0; }
   .mobile-brand, .mobile-nav { display: block; }
   .mobile-nav { background: var(--paper); border-bottom: 1px solid var(--line); padding: 0 32px 9px; }

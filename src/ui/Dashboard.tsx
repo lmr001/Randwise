@@ -54,8 +54,15 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
         </div>
         <Summary spending={spending} previous={previous} />
         <div className="insights-grid">
-          <Suspense fallback={<section className="panel" aria-label="Spending over time">
-            <p role="status" className="weekly-chart muted">Loading weekly spending…</p>
+          <Suspense fallback={<section className="panel" aria-labelledby="trend-loading-title">
+            <div className="panel-heading">
+              <div>
+                <h2 id="trend-loading-title">Spending over time</h2>
+                <p>Select a week in {period.label} to filter transactions.</p>
+              </div>
+            </div>
+            <div className="weekly-chart"><p role="status" className="muted">Loading weekly spending…</p></div>
+            <div className="weekly-details weekly-details-placeholder" aria-hidden="true" />
           </section>}>
             <Trend weeks={spending.weeks} period={period} selected={weekIndex} onSelect={setWeekIndex} />
           </Suspense>

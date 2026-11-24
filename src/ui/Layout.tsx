@@ -41,12 +41,14 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="workspace">
-        <header className="topbar">
-          <span className="topbar-title">Spending insights</span>
-          <div className="mobile-brand"><Brand /></div>
-          <SampleBadge />
+        <header className="workspace-header">
+          <div className="topbar">
+            <span className="topbar-title">Spending insights</span>
+            <div className="mobile-brand"><Brand /></div>
+            <SampleBadge />
+          </div>
+          <div className="mobile-nav"><Navigation label="Dashboard sections" active={active} /></div>
         </header>
-        <div className="mobile-nav"><Navigation label="Dashboard sections" active={active} /></div>
         <main id="main" tabIndex={-1} className="content">{children}</main>
       </div>
     </>

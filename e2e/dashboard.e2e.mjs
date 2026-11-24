@@ -136,3 +136,26 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
     await page.close();
   }
 });
+
+test('mobile navigation stays reachable and both destinations clear the header', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    await page.goto(baseUrl);
+    const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
+    await page.locator('.weekly-chart svg').waitFor();
+    for (const [link, target] of [['Transactions', '#transactions'], ['Overview', '#overview']]) {
+      await nav.getByRole('link', { name: link }).tap();
+      assert.equal(new URL(page.url()).hash, target);
+      assert.equal(await nav.getByRole('link', { name: link }).getAttribute('aria-current'), 'location');
+      await page.waitForFunction((selector) => {
+        const header = document.querySelector('.workspace-header').getBoundingClientRect();
+        const section = document.querySelector(selector).getBoundingClientRect();
+        const atPageEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+        return header.top === 0 && section.top >= header.bottom && section.top < window.innerHeight / 2
+          && (section.top < header.bottom + 24 || atPageEnd);
+      }, target, { timeout: 5_000 });
+    }
+  } finally {
+    await page.close();
+  }
+});
