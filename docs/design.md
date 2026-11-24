@@ -29,30 +29,26 @@ Daymark is a personal spending dashboard for a South African customer. Lead with
 - Make the trend a weekly vertical chart with a zero baseline, quiet gridlines and clear date buckets. A “View weekly totals” disclosure or directly visible exact values supports touch and keyboard users. Use percent-of-total fill bars for the category list. The labels and amounts should carry the meaning independently of color.
 - Default ledger sort is most recent first. Right-align amounts and show two decimal places for each purchase. Use a labeled merchant search and labeled category select by the ledger title. Preserve selection in the control when the chart is used as a filter.
 
-## Mobile layout
+## Phone layout
 
 ```text
-┌───────────────────────────┐
-│ Daymark        Sample data│
-│ Overview     Transactions │
-├───────────────────────────┤
-│ Spending overview          │
-│ 1–31 October 2026          │
-│ [ Period                ▾ ]│
-│ [ Total spent             ]│
-│ [ Purchases ][ Top category]
-│ [ Spending over time      ]│
-│ [ By category             ]│
-│ Transactions               │
-│ [ Search merchants       ] │
-│ [ Category              ▾ ]│
-│ Merchant name       R 81.00│
-│ Category · 23 Oct          │
-└───────────────────────────┘
+┌───────────────────────────┐  ┌───────────────────────────┐
+│ Daymark       Sample data │  │ Daymark       Sample data │
+│ Spending overview         │  │ Transactions              │
+│ [ Month                ▾ ]│  │ [ Month                ▾ ]│
+│ [ Total spent            ]│  │ [ Search merchants      ] │
+│ [ Purchases ][Top category]  │ [ Category             ▾ ]│
+│ Spending over time        │  │ Merchant name       R81,00│
+│ By category               │  │ Category · 23 Oct         │
+│ [ View transactions      ]│  │ [ Previous ]      [ Next ]│
+├───────────────────────────┤  ├───────────────────────────┤
+│ Overview     Transactions │  │ Overview     Transactions │
+└───────────────────────────┘  └───────────────────────────┘
 ```
 
-- Replace the rail with the compact header and section links at tablet/mobile widths. Use a single chart column below 900 px and 16 px page padding below 600 px. From 320 px, stack controls and allow the summary tiles to stack whenever values stop fitting.
-- Keep merchant and amount visible together. If the table is reflowed into ledger rows, retain a meaningful merchant/date/category/amount reading order and exact accessible text. Use responsive labels or merge metadata into the merchant cell at narrow widths.
+- On phones up to 640 px, show one screen at a time with persistent bottom navigation. Preserve the selected month and ledger filters when switching screens.
+- Use 48 px controls and account for iPhone safe areas. Keep merchant and amount together and place date and category beneath the merchant.
+- On tablets, keep both sections available in a stacked layout and use compact top navigation. On desktop, use the left navigation rail, a wider chart and a full-width ledger.
 
 ## Visual tokens
 

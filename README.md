@@ -2,6 +2,10 @@
 
 Daymark shows how a fictional South African customer spent money across three months. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
 
+## Phone and desktop layouts
+
+On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with a sidebar for quick navigation.
+
 ## Run locally
 
 Requires Node.js 24 and npm.

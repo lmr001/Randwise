@@ -7,7 +7,7 @@ const pageSize = 6;
 
 interface LedgerProps {
   filterKey: string;
-  hasWeekFilter: boolean;
+  weekLabel?: string;
   results: readonly Purchase[];
   total: number;
   categories: readonly string[];
@@ -18,14 +18,14 @@ interface LedgerProps {
   onClear: () => void;
 }
 
-export function Ledger({ filterKey, hasWeekFilter, results, total, categories, category, search, onCategory, onSearch, onClear }: LedgerProps) {
+export function Ledger({ filterKey, weekLabel, results, total, categories, category, search, onCategory, onSearch, onClear }: LedgerProps) {
   const [pagination, setPagination] = useState({ filterKey, page: 0 });
   const pageCount = Math.ceil(results.length / pageSize);
   if (pagination.filterKey !== filterKey) setPagination({ filterKey, page: 0 });
   const page = pagination.filterKey === filterKey ? pagination.page : 0;
   const start = page * pageSize;
   const displayed = results.slice(start, start + pageSize);
-  const hasFilters = Boolean(category || search || hasWeekFilter);
+  const hasFilters = Boolean(category || search || weekLabel);
   const searchInput = useRef<HTMLInputElement>(null);
 
   function clearFilters() {
@@ -36,7 +36,11 @@ export function Ledger({ filterKey, hasWeekFilter, results, total, categories, c
   return (
     <section className="panel ledger-panel" id="transactions" tabIndex={-1} aria-labelledby="ledger-title">
       <div className="panel-heading ledger-heading">
-        <div><h2 id="ledger-title">Transactions</h2><p role="status">{results.length} of {total} purchases</p></div>
+        <div>
+          <h2 id="ledger-title">Transactions</h2>
+          <p role="status">{results.length} of {total} purchases</p>
+          {weekLabel && <p>Week: {weekLabel}</p>}
+        </div>
         <div className="ledger-controls">
           <div className="search-control">
             <label className="sr-only" htmlFor="search">Search merchants</label>

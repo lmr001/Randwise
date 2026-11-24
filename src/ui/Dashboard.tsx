@@ -5,6 +5,7 @@ import { Layout } from './Layout.tsx';
 import { Summary, Categories } from './Insights.tsx';
 import { Ledger } from './Ledger.tsx';
 import { Icon } from './Icon.tsx';
+import { dayAndMonth } from './format.ts';
 
 const Trend = lazy(() => import('./Trend.tsx'));
 
@@ -21,7 +22,8 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
   const period = periods[periodIndex];
   const previous = periods[periodIndex + 1];
   const spending = useMemo(() => getSpending(purchases, period, previous), [purchases, period, previous]);
-  const results = filterPurchases(spending.ledger, search, category, weekIndex === undefined ? undefined : spending.weeks[weekIndex]);
+  const week = weekIndex === undefined ? undefined : spending.weeks[weekIndex];
+  const results = filterPurchases(spending.ledger, search, category, week);
 
   function selectPeriod(index: number) {
     setPeriodIndex(index);
@@ -37,21 +39,24 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
 
   return (
     <Layout>
-      <section aria-labelledby="overview-title" id="overview" tabIndex={-1}>
-        <div className="page-heading">
-          <div>
-            <h1 id="overview-title">Spending overview</h1>
-            <p>{Number(period.start.slice(-2))}–{Number(period.end.slice(-2))} {period.label}</p>
-          </div>
-          <div className="period-select">
-            <label htmlFor="period" className="sr-only">Period</label>
-            <Icon name="calendar" />
-            <select id="period" className="select" value={periodIndex}
-              onChange={(event) => selectPeriod(Number(event.target.value))}>
-              {periods.map((option, index) => <option key={option.id} value={index}>{option.label}</option>)}
-            </select>
-          </div>
+      <div className="page-heading">
+        <div>
+          <h1>
+            <span className="overview-title">Spending overview</span>
+            <span className="transactions-title">Transactions</span>
+          </h1>
+          <p>{Number(period.start.slice(-2))}–{Number(period.end.slice(-2))} {period.label}</p>
         </div>
+        <div className="period-select">
+          <label htmlFor="period" className="sr-only">Period</label>
+          <Icon name="calendar" />
+          <select id="period" className="select" value={periodIndex}
+            onChange={(event) => selectPeriod(Number(event.target.value))}>
+            {periods.map((option, index) => <option key={option.id} value={index}>{option.label}</option>)}
+          </select>
+        </div>
+      </div>
+      <section aria-label="Spending overview" id="overview" tabIndex={-1}>
         <Summary spending={spending} previous={previous} />
         <div className="insights-grid">
           <Suspense fallback={<section className="panel" aria-labelledby="trend-loading-title">
@@ -69,9 +74,12 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
           <Categories categories={spending.categories} selected={category}
             onSelect={(value) => setCategory(category === value ? '' : value)} />
         </div>
+        <a className="btn overview-ledger-link" href="#transactions">
+          {week || category ? `View filtered transactions (${results.length})` : 'View transactions'}
+        </a>
       </section>
       <Ledger filterKey={JSON.stringify([period.id, weekIndex, category, search])} results={results} total={spending.ledger.length} categories={spending.categories.map(({ label }) => label)}
-        category={category} search={search} hasWeekFilter={weekIndex !== undefined} onCategory={setCategory} onSearch={setSearch} onClear={clearFilters} />
+        category={category} search={search} weekLabel={week && `${dayAndMonth(week.start)} – ${dayAndMonth(week.end)}`} onCategory={setCategory} onSearch={setSearch} onClear={clearFilters} />
     </Layout>
   );
 }

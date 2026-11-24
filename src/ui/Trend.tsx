@@ -31,9 +31,17 @@ export default function Trend({ weeks, period, selected, onSelect }: TrendProps)
   useEffect(() => {
     const element = container.current;
     if (!element) return;
-    const instance = init(element, undefined, { renderer: 'svg' });
+    const instance = init(element, undefined, {
+      renderer: 'svg',
+      width: element.clientWidth || 1,
+      height: element.clientHeight || 1,
+    });
     chart.current = instance;
-    const observer = new ResizeObserver(() => instance.resize());
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      if (contentRect.width && contentRect.height) {
+        instance.resize({ width: contentRect.width, height: contentRect.height });
+      }
+    });
     observer.observe(element);
     return () => {
       observer.disconnect();

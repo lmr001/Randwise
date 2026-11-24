@@ -116,20 +116,24 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
     await page.goto(baseUrl);
     const bars = page.locator('.weekly-chart svg path[fill="#7bbad5"]');
     await bars.first().tap();
-    await page.getByText('7 of 24 purchases', { exact: true }).waitFor();
     const remove = page.getByRole('button', { name: /Clear week filter/ });
+    const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
+    await page.getByRole('link', { name: 'View filtered transactions (7)' }).tap();
+    await page.getByText('7 of 24 purchases', { exact: true }).waitFor();
+    await nav.getByRole('link', { name: 'Overview' }).tap();
     await remove.tap();
-    await page.getByText('24 of 24 purchases', { exact: true }).waitFor();
 
     await page.getByText('View weekly totals').click();
     const firstWeek = page.locator('.weekly-details button').first();
     await firstWeek.focus();
     await page.keyboard.press('Enter');
     assert.equal(await firstWeek.getAttribute('aria-pressed'), 'true');
+    await nav.getByRole('link', { name: 'Transactions' }).tap();
     await page.getByLabel('Category', { exact: true }).selectOption('Groceries');
     await page.getByText('2 of 24 purchases', { exact: true }).waitFor();
     await page.getByLabel('Period').selectOption({ label: 'September 2026' });
     await page.getByText('13 of 13 purchases', { exact: true }).waitFor();
+    await nav.getByRole('link', { name: 'Overview' }).tap();
     assert.equal(await remove.count(), 0);
     assert.equal(await firstWeek.getAttribute('aria-pressed'), 'false');
   } finally {
@@ -137,24 +141,35 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
   }
 });
 
-test('mobile navigation stays reachable and both destinations clear the header', async () => {
+test('mobile dock switches screens and desktop keeps both sections available', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     await page.goto(baseUrl);
     const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
-    await page.locator('.weekly-chart svg').waitFor();
-    for (const [link, target] of [['Transactions', '#transactions'], ['Overview', '#overview']]) {
-      await nav.getByRole('link', { name: link }).tap();
-      assert.equal(new URL(page.url()).hash, target);
-      assert.equal(await nav.getByRole('link', { name: link }).getAttribute('aria-current'), 'location');
-      await page.waitForFunction((selector) => {
-        const header = document.querySelector('.workspace-header').getBoundingClientRect();
-        const section = document.querySelector(selector).getBoundingClientRect();
-        const atPageEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
-        return header.top === 0 && section.top >= header.bottom && section.top < window.innerHeight / 2
-          && (section.top < header.bottom + 24 || atPageEnd);
-      }, target, { timeout: 5_000 });
-    }
+    const overview = page.locator('#overview');
+    const transactions = page.locator('#transactions');
+    await overview.waitFor();
+    await transactions.waitFor({ state: 'hidden' });
+    await nav.getByRole('link', { name: 'Transactions' }).tap();
+    await transactions.waitFor();
+    await overview.waitFor({ state: 'hidden' });
+    assert.equal(new URL(page.url()).hash, '#transactions');
+    assert.equal(await nav.getByRole('link', { name: 'Transactions' }).getAttribute('aria-current'), 'location');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'transactions');
+    await page.getByRole('heading', { name: 'Transactions', level: 1 }).waitFor();
+    assert.equal(await nav.evaluate(el => getComputedStyle(el).position), 'fixed');
+    await page.reload();
+    await transactions.waitFor();
+    await page.getByRole('heading', { name: 'Transactions', level: 1 }).waitFor();
+    await nav.getByRole('link', { name: 'Overview' }).tap();
+    await overview.waitFor();
+    await transactions.waitFor({ state: 'hidden' });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await overview.waitFor();
+    await transactions.waitFor();
+    await page.locator('.sidebar').waitFor();
+    await page.locator('.app-dock').waitFor({ state: 'hidden' });
   } finally {
     await page.close();
   }
