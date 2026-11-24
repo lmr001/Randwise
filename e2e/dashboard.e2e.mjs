@@ -174,3 +174,39 @@ test('mobile dock switches screens and desktop keeps both sections available', a
     await page.close();
   }
 });
+
+test('Home Screen metadata is served and preferences survive an offline relaunch', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const manifestResponse = await fetch(`${baseUrl}/daymark.webmanifest`);
+    assert.match(manifestResponse.headers.get('content-type'), /^application\/manifest\+json/);
+    const manifest = await manifestResponse.json();
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.start_url, '/');
+    for (const { src } of [...manifest.icons, { src: '/daymark-180.png' }]) {
+      const icon = await fetch(baseUrl + src);
+      assert.equal(icon.status, 200);
+      assert.equal(icon.headers.get('content-type'), 'image/png');
+    }
+
+    const page = await context.newPage();
+    await page.goto(`${baseUrl}/#transactions`);
+    await page.getByLabel('Period').selectOption({ label: 'September 2026' });
+    await page.getByLabel('Category', { exact: true }).selectOption('Groceries');
+    await page.getByRole('searchbox').fill('Checkers');
+    await page.getByText('1 of 13 purchases', { exact: true }).waitFor();
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 10_000 });
+
+    await context.setOffline(true);
+    await page.close();
+    const offline = await context.newPage();
+    await offline.goto(`${baseUrl}/#transactions`);
+    await offline.getByText('1 of 13 purchases', { exact: true }).waitFor({ timeout: 5_000 });
+    assert.equal(await offline.getByLabel('Category', { exact: true }).inputValue(), 'Groceries');
+    assert.equal(await offline.getByRole('searchbox').inputValue(), 'Checkers');
+    await offline.getByRole('navigation', { name: 'Dashboard sections' }).getByText('Overview').tap();
+    await offline.locator('.weekly-chart svg').waitFor({ timeout: 5_000 });
+  } finally {
+    await context.close();
+  }
+});

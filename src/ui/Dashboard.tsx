@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Period, Purchase } from '../domain/spending.ts';
 import { filterPurchases, getSpending } from '../domain/spending.ts';
 import { Layout } from './Layout.tsx';
@@ -6,6 +6,7 @@ import { Summary, Categories } from './Insights.tsx';
 import { Ledger } from './Ledger.tsx';
 import { Icon } from './Icon.tsx';
 import { dayAndMonth } from './format.ts';
+import { readPreferences, savePreferences } from './preferences.ts';
 
 const Trend = lazy(() => import('./Trend.tsx'));
 
@@ -15,24 +16,31 @@ interface DashboardProps {
 }
 
 export function Dashboard({ purchases, periods }: DashboardProps) {
-  const [periodIndex, setPeriodIndex] = useState(0);
-  const [weekIndex, setWeekIndex] = useState<number>();
-  const [category, setCategory] = useState('');
-  const [search, setSearch] = useState('');
+  const [saved] = useState(readPreferences);
+  const [periodIndex, setPeriodIndex] = useState(() => Math.max(0, periods.findIndex(period => period.id === saved.period)));
+  const [weekStart, setWeekStart] = useState(saved.week);
+  const [requestedCategory, setCategory] = useState(saved.category ?? '');
+  const [search, setSearch] = useState(saved.search ?? '');
   const period = periods[periodIndex];
   const previous = periods[periodIndex + 1];
   const spending = useMemo(() => getSpending(purchases, period, previous), [purchases, period, previous]);
-  const week = weekIndex === undefined ? undefined : spending.weeks[weekIndex];
+  const weekIndex = spending.weeks.findIndex(({ start }) => start === weekStart);
+  const week = spending.weeks[weekIndex];
+  const category = spending.categories.some(({ label }) => label === requestedCategory) ? requestedCategory : '';
   const results = filterPurchases(spending.ledger, search, category, week);
+
+  useEffect(() => {
+    savePreferences({ period: period.id, week: week?.start, category, search });
+  }, [period.id, week, category, search]);
 
   function selectPeriod(index: number) {
     setPeriodIndex(index);
-    setWeekIndex(undefined);
+    setWeekStart(undefined);
     setCategory('');
   }
 
   function clearFilters() {
-    setWeekIndex(undefined);
+    setWeekStart(undefined);
     setCategory('');
     setSearch('');
   }
@@ -69,7 +77,8 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
             <div className="weekly-chart"><p role="status" className="muted">Loading weekly spending…</p></div>
             <div className="weekly-details weekly-details-placeholder" aria-hidden="true" />
           </section>}>
-            <Trend weeks={spending.weeks} period={period} selected={weekIndex} onSelect={setWeekIndex} />
+            <Trend weeks={spending.weeks} period={period} selected={week ? weekIndex : undefined}
+              onSelect={index => setWeekStart(index === undefined ? undefined : spending.weeks[index]?.start)} />
           </Suspense>
           <Categories categories={spending.categories} selected={category}
             onSelect={(value) => setCategory(category === value ? '' : value)} />
@@ -78,7 +87,7 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
           {week || category ? `View filtered transactions (${results.length})` : 'View transactions'}
         </a>
       </section>
-      <Ledger filterKey={JSON.stringify([period.id, weekIndex, category, search])} results={results} total={spending.ledger.length} categories={spending.categories.map(({ label }) => label)}
+      <Ledger filterKey={JSON.stringify([period.id, week?.start, category, search])} results={results} total={spending.ledger.length} categories={spending.categories.map(({ label }) => label)}
         category={category} search={search} weekLabel={week && `${dayAndMonth(week.start)} – ${dayAndMonth(week.end)}`} onCategory={setCategory} onSearch={setSearch} onClear={clearFilters} />
     </Layout>
   );

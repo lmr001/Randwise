@@ -12,3 +12,9 @@ createRoot(root).render(
     <Dashboard purchases={purchases} periods={periods} />
   </StrictMode>,
 );
+
+if (import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/service-worker.js').catch(error => {
+    console.warn('Daymark offline setup could not start.', error);
+  });
+}

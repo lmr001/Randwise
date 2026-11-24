@@ -6,6 +6,12 @@ Daymark shows how a fictional South African customer spent money across three mo
 
 On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with a sidebar for quick navigation.
 
+### Add Daymark to iPhone Home Screen
+
+Open the dashboard in Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, and tap **Add**. The Home Screen icon opens Daymark in a standalone window. The selected month and filters are saved on the device.
+
+The production build caches the dashboard for offline use on HTTPS or localhost after its first successful load. The current plain HTTP Wi‑Fi address requires a connection to the Mac. Browser and Home Screen storage may be separate on iPhone.
+
 ## Run locally
 
 Requires Node.js 24 and npm.
