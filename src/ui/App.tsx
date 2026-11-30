@@ -30,7 +30,7 @@ export function App({ datasetSeed }: { datasetSeed: number }) {
   }
 
   return showWelcome
-    ? <Welcome initialName={name} slips={profilePurchases.slice(0, 3)} onContinue={openDashboard} />
+    ? <Welcome initialName={name} purchases={profilePurchases} onContinue={openDashboard} />
     : <Dashboard purchases={profilePurchases} periods={periods} spendingEvent={blackFriday}
         customer={{ firstName: name }} onRestart={restartWelcome} />;
 }
