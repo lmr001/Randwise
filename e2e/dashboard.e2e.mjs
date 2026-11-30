@@ -37,6 +37,31 @@ after(async () => {
   }
 });
 
+async function openDashboard(page, hash = '') {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(baseUrl + hash);
+  await page.getByLabel('What should we call you?').fill('Nandi');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('main').locator('h1').waitFor();
+}
+
+test('first launch sorts sample receipts and remembers the visitor name', async () => {
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+  try {
+    await page.goto(baseUrl);
+    const name = page.getByLabel('What should we call you?');
+    await name.fill('  Aisha  ');
+    await page.getByRole('button', { name: 'Continue' }).tap();
+    await page.getByText('Organising sample purchases by category.', { exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
+    await page.reload();
+    await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
+    assert.equal(await name.count(), 0);
+  } finally {
+    await page.close();
+  }
+});
+
 test('production server serves health, document and immutable assets', async () => {
   const health = await fetch(`${baseUrl}/healthz`);
   assert.equal(health.status, 200);
@@ -63,7 +88,8 @@ test('period, chart filter, search, empty state and pagination agree', async () 
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
   try {
-    await page.goto(baseUrl);
+    await openDashboard(page);
+    await page.reload();
     await page.getByRole('heading', { name: 'Welcome back, Nandi', level: 1 }).waitFor();
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').textContent(), 'Skip to main content');
@@ -104,7 +130,7 @@ test('period, chart filter, search, empty state and pagination agree', async () 
 test('widths from 320 to 1440 px fit without horizontal page overflow', async () => {
   const page = await browser.newPage();
   try {
-    await page.goto(baseUrl);
+    await openDashboard(page);
     for (const width of [320, 375, 768, 900, 1041, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `width ${width}`);
@@ -120,7 +146,7 @@ test('widths from 320 to 1440 px fit without horizontal page overflow', async ()
 test('chart taps and keyboard week controls filter the same ledger', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
-    await page.goto(baseUrl);
+    await openDashboard(page);
     const bars = page.locator('.weekly-chart svg path[fill="#2563eb"]');
     await bars.first().tap();
     const breakdown = page.getByRole('region', { name: 'Weekly spending breakdown' });
@@ -156,7 +182,7 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
 test('mobile dock gives both destinations equal, centered tap targets', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 750 }, isMobile: true, hasTouch: true });
   try {
-    await page.goto(baseUrl);
+    await openDashboard(page);
     const dock = page.locator('.app-dock');
     await dock.waitFor();
     for (const width of [320, 375, 390, 430, 640]) {
@@ -187,7 +213,7 @@ test('mobile dock gives both destinations equal, centered tap targets', async ()
 test('mobile dock switches screens and desktop keeps both sections available', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
-    await page.goto(baseUrl);
+    await openDashboard(page);
     const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
     const overview = page.locator('#overview');
     const transactions = page.locator('#transactions');
@@ -222,7 +248,7 @@ test('mobile dock switches screens and desktop keeps both sections available', a
 test('the dashboard names the comparison month and explains missing history', async () => {
   const page = await browser.newPage();
   try {
-    await page.goto(baseUrl);
+    await openDashboard(page);
     await page.getByText('vs September 2026', { exact: true }).waitFor({ timeout: 5_000 });
     await page.getByLabel('Period').selectOption({ label: 'August 2026' });
     await page.getByText('No data for the previous month').waitFor({ timeout: 5_000 });
@@ -247,7 +273,7 @@ test('Home Screen metadata is served and preferences survive an offline relaunch
     }
 
     const page = await context.newPage();
-    await page.goto(`${baseUrl}/#transactions`);
+    await openDashboard(page, '#transactions');
     await page.getByLabel('Period').selectOption({ label: 'September 2026' });
     await page.getByLabel('Category', { exact: true }).selectOption('Groceries');
     await page.getByRole('searchbox').fill('Checkers');

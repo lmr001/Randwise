@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Purchase } from '../domain/spending.ts';
+import { CategoryIcon } from './Icon.tsx';
+import { rand } from './format.ts';
+
+const sortingDuration = 850;
+
+interface WelcomeProps {
+  slips: readonly Purchase[];
+  onContinue: (name: string) => void;
+}
+
+export function Welcome({ slips, onContinue }: WelcomeProps) {
+  const [name, setName] = useState('');
+  const [sorting, setSorting] = useState(false);
+
+  useEffect(() => {
+    if (!sorting) return;
+    const timer = window.setTimeout(() => onContinue(name.trim()), sortingDuration);
+    return () => window.clearTimeout(timer);
+  }, [name, onContinue, sorting]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const firstName = name.trim();
+    if (!firstName || sorting) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onContinue(firstName);
+    } else {
+      setSorting(true);
+    }
+  }
+
+  return (
+    <main className="welcome-screen">
+      <div className="welcome-card">
+        <div className="welcome-brand">
+          <img src="/daymark.svg" alt="" width="36" height="36" /> Randwise
+        </div>
+        <div className="welcome-copy">
+          <h1>Welcome to Randwise</h1>
+          <p>See where your money goes, one purchase at a time.</p>
+        </div>
+
+        <div className="slip-stage" data-sorting={sorting} aria-hidden="true">
+          {slips.map(slip => (
+            <div className="slip-slot" key={slip.id}>
+              <div className="startup-slip">
+                <CategoryIcon category={slip.category} />
+                <span>{slip.merchant}</span>
+                <strong>{rand(slip.cents)}</strong>
+              </div>
+              <div className="slip-destination">{slip.category}</div>
+            </div>
+          ))}
+        </div>
+
+        <form className="welcome-form" onSubmit={submit}>
+          <label htmlFor="startup-name">What should we call you?</label>
+          <input className="input" id="startup-name" autoComplete="given-name" maxLength={40}
+            required pattern={'.*\\S.*'} value={name} readOnly={sorting}
+            onChange={event => setName(event.target.value)} />
+          <button className="btn btn-primary" type="submit" aria-disabled={sorting}>
+            {sorting ? 'Opening Randwise…' : 'Continue'}
+          </button>
+          <p role="status">{sorting ? 'Organising sample purchases by category.' : 'Your name is saved on this device.'}</p>
+        </form>
+      </div>
+    </main>
+  );
+}

@@ -31,3 +31,21 @@ export function savePreferences(preferences: Preferences) {
     // Storage can be unavailable. The dashboard still works in the current session.
   }
 }
+
+const customerNameKey = 'randwise.customer-name.v1';
+
+export function readCustomerName(): string {
+  try {
+    return localStorage.getItem(customerNameKey)?.trim().slice(0, 40) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveCustomerName(name: string) {
+  try {
+    localStorage.setItem(customerNameKey, name);
+  } catch {
+    // Personalization still works for the current session.
+  }
+}

@@ -4,6 +4,8 @@ Randwise shows how a fictional South African customer spent money across three m
 
 Read the [engineering case study](docs/engineering-case-study.md) for the architecture, design decisions, and tradeoffs.
 
+On first launch, Randwise asks what to call you and shows a short sample receipt-sorting animation. The name is stored on the device and used in the Overview greeting. The app opens the dashboard directly on later visits and skips the animation when reduced motion is enabled.
+
 ## Phone and desktop layouts
 
 On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with Overview and Transactions in a persistent top bar.
