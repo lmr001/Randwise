@@ -146,6 +146,37 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
   }
 });
 
+test('mobile dock gives both destinations equal, centered tap targets', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 750 }, isMobile: true, hasTouch: true });
+  try {
+    await page.goto(baseUrl);
+    const dock = page.locator('.app-dock');
+    await dock.waitFor();
+    for (const width of [320, 375, 390, 430, 640]) {
+      await page.setViewportSize({ width, height: 750 });
+      const { bar, links } = await dock.evaluate(nav => ({
+        bar: nav.getBoundingClientRect().toJSON(),
+        links: Array.from(nav.querySelectorAll('a'), link => ({
+          bounds: link.getBoundingClientRect().toJSON(),
+          label: link.querySelector('span').getBoundingClientRect().toJSON(),
+        })),
+      }));
+      const [left, right] = links.map(({ bounds }) => bounds);
+      assert.equal(left.width, right.width, `equal tab widths at ${width}px`);
+      assert.equal(left.left - bar.left, bar.right - right.right);
+      assert.equal(right.left - left.right, 10);
+      assert.equal(left.top, right.top);
+      assert.equal(left.height, right.height);
+      assert.ok(left.height >= 44);
+      for (const { bounds, label } of links) {
+        assert.ok(Math.abs(bounds.left + bounds.width / 2 - label.left - label.width / 2) < 1);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test('mobile dock switches screens and desktop keeps both sections available', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
@@ -173,7 +204,7 @@ test('mobile dock switches screens and desktop keeps both sections available', a
     await page.setViewportSize({ width: 1440, height: 900 });
     await overview.waitFor();
     await transactions.waitFor();
-    await page.locator('.sidebar').waitFor();
+    await page.locator('.web-nav').getByRole('link', { name: 'Overview' }).waitFor();
     await page.locator('.app-dock').waitFor({ state: 'hidden' });
   } finally {
     await page.close();

@@ -5,25 +5,21 @@ Daymark is a personal spending dashboard for a South African customer. Lead with
 ## Desktop layout
 
 ```text
-┌────────────────┬─────────────────────────────────────────────────────────┐
-│ Daymark        │ Spending insights                           Sample data │
-│                ├─────────────────────────────────────────────────────────┤
-│ Overview       │ Spending overview                          [ Oct 2026 ]│
-│ Transactions   │ 1–31 October 2026                                       │
-│                │                                                         │
-│                │ [ Total spent      ] [ Purchases ] [ Top category    ]  │
-│                │                                                         │
-│                │ [ Spending over time           ] [ By category      ]  │
-│                │ [    weekly bars on zero base  ] [ ranked amounts   ]  │
-│                │ [ View weekly totals            ] [ and share bars   ]  │
-│                │                                                         │
-│ Demo customer  │ Transactions        [ Search merchants ] [ Category ]  │
-│                │ Merchant             Category          Date      Amount │
-└────────────────┴─────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│ Daymark              [ Overview | Transactions ]        Sample data │
+├─────────────────────────────────────────────────────────────────────┤
+│ Spending overview                                     [ Oct 2026 ] │
+│ [ Total spent       ] [ Purchases        ] [ Top category         ] │
+│                                                                     │
+│ [ Spending over time                   ] [ By category            ] │
+│                                                                     │
+│ Transactions                    [ Search merchants ] [ Category ] │
+│ Merchant                       Category             Date     Amount │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-- Use a 236 px full-height white rail at desktop widths. Give the rail 20 px inline padding and the navigation rows a 44 px minimum height. Add working links to the dashboard and ledger sections.
-- Use a 64 px header and center the content in a maximum 1320 px workspace with 32 px inline padding. At 1440 px, the content should feel aligned to the left of its workspace and retain room for date/amount columns.
+- Use a persistent top bar with the product mark, centered Overview and Transactions links, and the Sample data label. Highlight the current destination and keep the links at least 44 px tall.
+- Align the header and main content in a workspace up to 1480 px wide, with 32 px inline padding.
 - Use a 24 px gap between sections, 16–20 px between neighboring cards, and 20–24 px panel padding. The first row uses three columns with the first slightly larger. Use approximately 62:38 for the analytics row.
 - Give the total the strongest typographic weight and use a white-on-blue treatment. Treat the previous-period comparison as contextual copy with explicit “more” or “less” wording. Keep other metrics on white.
 - Make the trend a weekly vertical chart with a zero baseline, quiet gridlines and clear date buckets. A “View weekly totals” disclosure or directly visible exact values supports touch and keyboard users. Use percent-of-total fill bars for the category list. The labels and amounts should carry the meaning independently of color.
@@ -47,8 +43,8 @@ Daymark is a personal spending dashboard for a South African customer. Lead with
 ```
 
 - On phones up to 640 px, show one screen at a time with persistent bottom navigation. Preserve the selected month and ledger filters when switching screens.
-- Use 48 px controls and account for iPhone safe areas. Keep merchant and amount together and place date and category beneath the merchant.
-- On tablets, keep both sections available in a stacked layout and use compact top navigation. On desktop, use the left navigation rail, a wider chart and a full-width ledger.
+- Use equal-width bottom destinations with centered labels, at least 52 px of tap height, and padding for iPhone safe areas. Use 48 px form controls. Keep merchant and amount together and place date and category beneath the merchant.
+- On tablets, use the same top navigation with a stacked dashboard. On desktop, put the charts side by side above the full-width ledger.
 
 ## Visual tokens
 

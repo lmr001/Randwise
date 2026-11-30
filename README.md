@@ -6,7 +6,7 @@ Read the [engineering case study](docs/engineering-case-study.md) for the archit
 
 ## Phone and desktop layouts
 
-On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with a sidebar for quick navigation.
+On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with Overview and Transactions in a persistent top bar.
 
 ### Add Daymark to iPhone Home Screen
 

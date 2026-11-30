@@ -46,22 +46,13 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="skip-link" href="#main">Skip to main content</a>
-      <aside className="sidebar">
-        <Brand />
-        <Navigation active={active} />
-        <div className="profile">
-          <span className="profile-initials" aria-hidden="true">NM</span>
-          <div><strong>Nandi Mokoena</strong><small>Demo customer</small></div>
-        </div>
-      </aside>
       <div className="workspace" data-section={active}>
         <header className="workspace-header">
           <div className="topbar">
-            <span className="topbar-title">Spending insights</span>
-            <div className="mobile-brand"><Brand /></div>
+            <Brand />
+            <div className="web-nav"><Navigation active={active} /></div>
             <SampleBadge />
           </div>
-          <div className="mobile-nav"><Navigation active={active} /></div>
         </header>
         <main id="main" tabIndex={-1} className="content">{children}</main>
         <div className="mobile-dock"><Navigation dock active={active} /></div>
