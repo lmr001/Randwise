@@ -1,12 +1,12 @@
-# Daymark engineering case study
+# Randwise engineering case study
 
-I built Daymark for a customer-spending assessment. The brief called for a responsive dashboard using mock data, a runnable Dockerfile, and clear run and test instructions. I used Codex and specialist agents to help with design, implementation, and verification. This case study describes the engineering decisions in the result and the tradeoffs I would discuss in review.
+I built Randwise for a customer-spending assessment. The brief called for a responsive dashboard using mock data, a runnable Dockerfile, and clear run and test instructions. I used Codex and specialist agents to help with design, implementation, and verification. This case study describes the engineering decisions in the result and the tradeoffs I would discuss in review.
 
 ## What I built
 
 A customer can choose a month, understand how spending changed, and trace a number back to the purchases behind it. The month-wide summary, weekly chart, category breakdown, and transaction ledger all come from the same purchase records. Week, category, and merchant filters intersect in the ledger while the summary continues to describe the selected month.
 
-On a phone, Overview and Transactions are separate screens with bottom navigation. On desktop, the charts and full ledger share a workspace. Exact weekly amounts are available through keyboard-operable controls as well as chart interactions. Daymark can also open from an iPhone Home Screen, remember the latest month and filters, and reopen offline from a secure origin after a successful first load.
+On a phone, Overview and Transactions are separate screens with bottom navigation. On desktop, the charts and full ledger share a workspace. Exact weekly amounts are available through keyboard-operable controls as well as chart interactions. Randwise can also open from an iPhone Home Screen, remember the latest month and filters, and reopen offline from a secure origin after a successful first load.
 
 ## Architecture
 
@@ -48,6 +48,6 @@ flowchart LR
 
 ## How I’d present it in an interview
 
-> I built Daymark around a question customers actually ask: which purchases explain what I spent this month? I kept the same financial calculations behind the desktop and phone experiences. The most useful correctness issue I addressed was the previous-month baseline. Once I modeled missing history and zero spending explicitly, the UI could give an accurate explanation in each case and the tests could pin down the behavior. I also packaged the project so reviewers could reproduce the build and run the browser checks against the shipped image.
+> I built Randwise around a question customers actually ask: which purchases explain what I spent this month? I kept the same financial calculations behind the desktop and phone experiences. The most useful correctness issue I addressed was the previous-month baseline. Once I modeled missing history and zero spending explicitly, the UI could give an accurate explanation in each case and the tests could pin down the behavior. I also packaged the project so reviewers could reproduce the build and run the browser checks against the shipped image.
 
-For a demo, select a weekly bar, open the filtered transactions, and intersect that result with a category. Then switch to the earliest month to show how Daymark explains missing comparison data. Walk through the corresponding tests and the container workflow.
+For a demo, select a weekly bar, open the filtered transactions, and intersect that result with a category. Then switch to the earliest month to show how Randwise explains missing comparison data. Walk through the corresponding tests and the container workflow.

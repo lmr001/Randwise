@@ -5,6 +5,7 @@ import { GridComponent, TooltipComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import type { getSpending } from '../domain/spending.ts';
 import { dayAndMonth, rand } from './format.ts';
+import { Icon } from './Icon.tsx';
 
 use([BarChart, GridComponent, TooltipComponent, SVGRenderer]);
 
@@ -26,7 +27,7 @@ interface TrendProps {
 }
 
 function weekLabel(week: TrendProps['weeks'][number]) {
-  return `${week.start.slice(-2).replace(/^0/, '')}–${dayAndMonth(week.end)}`;
+  return `${week.start.slice(-2).replace(/^0/, '')}–${dayAndMonth(week.end).replace(/^0/, '')}`;
 }
 
 function compactRand(cents: number) {
@@ -143,19 +144,23 @@ export default function Trend({ weeks, categories, selected, onSelect }: TrendPr
         )}
       </div>
       <details className="weekly-details">
-        <summary ref={totals}>View weekly totals</summary>
-        <dl>{weeks.map((week, index) => (
-          <div key={week.start}>
-            <dt>
+        <summary ref={totals}>
+          <span>View weekly totals</span>
+          <Icon name="chevron" size={16} />
+        </summary>
+        <ul className="week-list">
+          {weeks.map((week, index) => (
+            <li key={week.start}>
               <button className="btn btn-ghost week-option" type="button"
                 aria-controls="transactions" aria-pressed={selected === index}
                 onClick={() => onSelect(selected === index ? undefined : index)}>
-                {weekLabel(week)}
+                <span>{weekLabel(week)}</span>
+                <span className="week-amount">{rand(week.cents)}</span>
+                <Icon name={selected === index ? 'check' : 'chevron'} size={16} />
               </button>
-            </dt>
-            <dd>{rand(week.cents)}</dd>
-          </div>
-        ))}</dl>
+            </li>
+          ))}
+        </ul>
       </details>
     </section>
   );

@@ -1,6 +1,6 @@
-# Daymark · Customer Spending Insights
+# Randwise · Customer Spending Insights
 
-Daymark shows how a fictional South African customer spent money across three months. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
+Randwise shows how a fictional South African customer spent money across three months. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
 
 Read the [engineering case study](docs/engineering-case-study.md) for the architecture, design decisions, and tradeoffs.
 
@@ -8,9 +8,9 @@ Read the [engineering case study](docs/engineering-case-study.md) for the archit
 
 On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with Overview and Transactions in a persistent top bar.
 
-### Add Daymark to iPhone Home Screen
+### Add Randwise to iPhone Home Screen
 
-Open the dashboard in Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, and tap **Add**. The Home Screen icon opens Daymark in a standalone window. The selected month and filters are saved on the device.
+Open the dashboard in Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, and tap **Add**. The Home Screen icon opens Randwise in a standalone window. The selected month and filters are saved on the device.
 
 The production build caches the dashboard for offline use on HTTPS or localhost after its first successful load. The current plain HTTP Wi‑Fi address requires a connection to the Mac. Browser and Home Screen storage may be separate on iPhone.
 
@@ -50,8 +50,8 @@ The [GitHub Actions workflow](.github/workflows/verify.yml) builds the productio
 ## Run with Docker
 
 ```sh
-docker build -t daymark .
-docker run --rm -p 8080:8080 daymark
+docker build -t randwise .
+docker run --rm -p 8080:8080 randwise
 ```
 
 Open http://localhost:8080. The multi-stage build runs unit tests and type checks and ships the static assets with a non-root Node server. The server revalidates the HTML entry point, caches fingerprinted bundles, and exposes a container health check.

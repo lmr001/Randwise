@@ -46,7 +46,9 @@ test('production server serves health, document and immutable assets', async () 
   assert.equal(home.status, 200);
   assert.equal(home.headers.get('cache-control'), 'no-cache');
   assert.ok(home.headers.get('content-security-policy').includes("frame-ancestors 'none'"));
-  const assetPath = (await home.text()).match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  const html = await home.text();
+  assert.match(html, /<title>Spending overview \| Randwise<\/title>/);
+  const assetPath = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   assert.ok(assetPath);
   const bundle = await fetch(baseUrl + assetPath, { method: 'HEAD' });
   assert.equal(bundle.status, 200);
@@ -92,7 +94,7 @@ test('period, chart filter, search, empty state and pagination agree', async () 
     await page.getByText('13 of 13 purchases').waitFor();
     await page.getByText('Spending for 1–30 September 2026', { exact: true }).waitFor();
     await page.getByText('View weekly totals').click();
-    assert.equal(await page.locator('.weekly-details dt').count(), 5);
+    assert.equal(await page.locator('.weekly-details').getByRole('button').count(), 5);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
@@ -134,6 +136,7 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
 
     await page.getByText('View weekly totals').click();
     const firstWeek = page.locator('.weekly-details button').first();
+    assert.match(await firstWeek.innerText(), /1–7 Oct\s+R\s*2\s411,19/);
     await firstWeek.focus();
     await page.keyboard.press('Enter');
     assert.equal(await firstWeek.getAttribute('aria-pressed'), 'true');
@@ -234,6 +237,7 @@ test('Home Screen metadata is served and preferences survive an offline relaunch
     const manifestResponse = await fetch(`${baseUrl}/daymark.webmanifest`);
     assert.match(manifestResponse.headers.get('content-type'), /^application\/manifest\+json/);
     const manifest = await manifestResponse.json();
+    assert.equal(manifest.short_name, 'Randwise');
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.start_url, '/');
     for (const { src } of [...manifest.icons, { src: '/daymark-180.png' }]) {

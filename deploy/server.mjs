@@ -70,7 +70,7 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, 
 });
 
 server.listen(Number(process.env.PORT ?? 8080), process.env.HOST ?? '0.0.0.0', () => {
-  console.log(`Daymark is listening on port ${server.address().port}`);
+  console.log(`Randwise is listening on port ${server.address().port}`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

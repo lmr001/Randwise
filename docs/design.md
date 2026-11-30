@@ -1,12 +1,12 @@
-# Daymark design handoff
+# Randwise design handoff
 
-Daymark is a personal spending dashboard for a South African customer. Lead with the selected period’s total and let customers trace that figure through spending over time, categories, and individual purchases. Use the product name in the shell and a first-name welcome as the Overview heading. Keep “Sample data” visible in the shell.
+Randwise is a personal spending dashboard for a South African customer. Lead with the selected period’s total and let customers trace that figure through spending over time, categories, and individual purchases. Use the product name in the shell and a first-name welcome as the Overview heading. Keep “Sample data” visible in the shell.
 
 ## Desktop layout
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Daymark              [ Overview | Transactions ]        Sample data │
+│ Randwise              [ Overview | Transactions ]        Sample data │
 ├─────────────────────────────────────────────────────────────────────┤
 │ Welcome back, Nandi                                     [ Oct 2026 ] │
 │ [ Total spent       ] [ Purchases        ] [ Top category         ] │
@@ -29,7 +29,7 @@ Daymark is a personal spending dashboard for a South African customer. Lead with
 
 ```text
 ┌───────────────────────────┐  ┌───────────────────────────┐
-│ Daymark       Sample data │  │ Daymark       Sample data │
+│ Randwise       Sample data │  │ Randwise       Sample data │
 │ Welcome back, Nandi         │  │ Transactions              │
 │ [ Month                ▾ ]│  │ [ Month                ▾ ]│
 │ [ Total spent            ]│  │ [ Search merchants      ] │

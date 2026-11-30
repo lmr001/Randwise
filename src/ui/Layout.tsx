@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
 
 function Brand() {
-  return <a className="brand" href="#overview"><img src="/daymark.svg" width="36" height="36" alt="" />Daymark</a>;
+  return <a className="brand" href="#overview"><img src="/daymark.svg" width="36" height="36" alt="" />Randwise</a>;
 }
 
 function Navigation({ active, dock = false }: { active: string; dock?: boolean }) {

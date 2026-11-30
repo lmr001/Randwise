@@ -15,6 +15,6 @@ createRoot(root).render(
 
 if (import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register('/service-worker.js').catch(error => {
-    console.warn('Daymark offline setup could not start.', error);
+    console.warn('Randwise offline setup could not start.', error);
   });
 }

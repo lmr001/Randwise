@@ -1,4 +1,4 @@
-name: Verify Daymark
+name: Verify Randwise
 
 on:
   push:
@@ -23,15 +23,15 @@ jobs:
       - run: npm test
 
       - name: Build production image
-        run: docker build --pull --tag daymark:ci .
+        run: docker build --pull --tag randwise:ci .
 
       - name: Start and smoke-test container
         run: |
           set -euo pipefail
-          docker run --detach --name daymark-ci --publish 127.0.0.1:8080:8080 daymark:ci
+          docker run --detach --name randwise-ci --publish 127.0.0.1:8080:8080 randwise:ci
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-max-time 20 \
             http://127.0.0.1:8080/healthz | grep -Fx ok
-          test "$(docker exec daymark-ci id -u)" -ne 0
+          test "$(docker exec randwise-ci id -u)" -ne 0
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -44,10 +44,10 @@ jobs:
       - name: Show container logs on failure
         if: failure()
         run: |
-          if docker container inspect daymark-ci >/dev/null 2>&1; then
-            docker logs daymark-ci
+          if docker container inspect randwise-ci >/dev/null 2>&1; then
+            docker logs randwise-ci
           fi
 
       - name: Remove test container
         if: always()
-        run: docker rm --force daymark-ci 2>/dev/null || true
+        run: docker rm --force randwise-ci 2>/dev/null || true
