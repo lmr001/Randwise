@@ -13,12 +13,39 @@ export interface Period {
   readonly end: string;
 }
 
+/** Calendar dates are ISO YYYY-MM-DD. Available periods represent complete months. */
 const dayMs = 86_400_000;
+
+type Comparison =
+  | { kind: 'unavailable' }
+  | { kind: 'zero-baseline' | 'both-zero'; periodLabel: string }
+  | { kind: 'percentage'; periodLabel: string; fraction: number };
+
+function compareWithPreviousMonth(
+  purchases: readonly Purchase[],
+  monthStart: number,
+  availableMonths: readonly Period[],
+  currentCents: number,
+): Comparison {
+  const priorEnd = new Date(monthStart - dayMs).toISOString().slice(0, 10);
+  const priorStart = priorEnd.slice(0, 8) + '01';
+  const previous = availableMonths.find(month => month.start === priorStart && month.end === priorEnd);
+  if (!previous) return { kind: 'unavailable' };
+
+  const periodLabel = previous.label;
+  const baseline = purchases.reduce((sum, { date, cents }) =>
+    date >= priorStart && date <= priorEnd ? sum + cents : sum, 0);
+
+  if (baseline === 0) {
+    return { kind: currentCents === 0 ? 'both-zero' : 'zero-baseline', periodLabel };
+  }
+  return { kind: 'percentage', periodLabel, fraction: (currentCents - baseline) / baseline };
+}
 
 export function getSpending(
   purchases: readonly Purchase[],
   period: Period,
-  previousPeriod?: Period,
+  availableMonths: readonly Period[] = [],
 ) {
   const ledger = purchases
     .filter(({ date }) => date >= period.start && date <= period.end)
@@ -50,19 +77,12 @@ export function getSpending(
     share: cents === 0 ? 0 : amount / cents,
   })).sort((left, right) => right.cents - left.cents || left.label.localeCompare(right.label));
 
-  const previousCents = previousPeriod
-    ? purchases.reduce((sum, purchase) => {
-      const inPeriod = purchase.date >= previousPeriod.start && purchase.date <= previousPeriod.end;
-      return inPeriod ? sum + purchase.cents : sum;
-    }, 0)
-    : null;
-
   return {
     ledger,
     cents,
     weeks,
     categories,
-    change: previousCents ? (cents - previousCents) / previousCents : null,
+    comparison: compareWithPreviousMonth(purchases, startTime, availableMonths, cents),
   };
 }
 

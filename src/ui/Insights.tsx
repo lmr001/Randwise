@@ -1,24 +1,41 @@
-import type { Period, getSpending } from '../domain/spending.ts';
+import type { getSpending } from '../domain/spending.ts';
 import { CategoryIcon, Icon } from './Icon.tsx';
 import { rand, ratio } from './format.ts';
 
 type Spending = ReturnType<typeof getSpending>;
 
-export function Summary({ spending, previous }: { spending: Spending; previous?: Period }) {
+function ComparisonNote({ comparison }: { comparison: Spending['comparison'] }) {
+  switch (comparison.kind) {
+    case 'unavailable':
+      return <p>No data for the previous month</p>;
+    case 'zero-baseline':
+      return <p>No spending in {comparison.periodLabel}. Percentage change is unavailable.</p>;
+    case 'both-zero':
+      return <p>No spending in either month</p>;
+    case 'percentage': {
+      const { fraction, periodLabel } = comparison;
+      const direction = fraction === 0 ? 'neutral' : fraction < 0 ? 'down' : 'up';
+      return (
+        <p>
+          <span className="change"><Icon name={direction} size={15} />
+            {fraction === 0 ? 'No change' : `${ratio(Math.abs(fraction))} ${fraction < 0 ? 'less' : 'more'}`}
+          </span>
+          <span>vs {periodLabel}</span>
+        </p>
+      );
+    }
+  }
+}
+
+export function Summary({ spending }: { spending: Spending }) {
   const category = spending.categories[0];
-  const change = spending.change;
-  const direction = change === null || change === 0 ? 'neutral' : change < 0 ? 'down' : 'up';
 
   return (
     <div className="summary-grid" aria-label="Spending summary">
       <article className="summary-card summary-primary">
         <div className="metric-label"><span className="metric-icon"><Icon name="wallet" /></span>Total spent</div>
         <strong className="metric-value">{rand(spending.cents)}</strong>
-        {change === null ? <p>No previous period available</p> : (
-          <p><span className="change"><Icon name={direction} size={15} />
-            {change === 0 ? 'No change' : `${ratio(Math.abs(change))} ${change < 0 ? 'less' : 'more'}`}</span>
-            <span>vs {previous?.label}</span></p>
-        )}
+        <ComparisonNote comparison={spending.comparison} />
       </article>
       <article className="summary-card">
         <div className="metric-label"><span className="metric-icon"><Icon name="ledger" /></span>Purchases</div>

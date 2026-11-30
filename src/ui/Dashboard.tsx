@@ -22,8 +22,7 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
   const [requestedCategory, setCategory] = useState(saved.category ?? '');
   const [search, setSearch] = useState(saved.search ?? '');
   const period = periods[periodIndex];
-  const previous = periods[periodIndex + 1];
-  const spending = useMemo(() => getSpending(purchases, period, previous), [purchases, period, previous]);
+  const spending = useMemo(() => getSpending(purchases, period, periods), [purchases, period, periods]);
   const weekIndex = spending.weeks.findIndex(({ start }) => start === weekStart);
   const week = spending.weeks[weekIndex];
   const category = spending.categories.some(({ label }) => label === requestedCategory) ? requestedCategory : '';
@@ -65,7 +64,7 @@ export function Dashboard({ purchases, periods }: DashboardProps) {
         </div>
       </div>
       <section aria-label="Spending overview" id="overview" tabIndex={-1}>
-        <Summary spending={spending} previous={previous} />
+        <Summary spending={spending} />
         <div className="insights-grid">
           <Suspense fallback={<section className="panel" aria-labelledby="trend-loading-title">
             <div className="panel-heading">

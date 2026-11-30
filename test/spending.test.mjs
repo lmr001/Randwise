@@ -6,7 +6,7 @@ import { periods, purchases } from '../src/data/sample.ts';
 const sum = (items) => items.reduce((total, item) => total + item.cents, 0);
 
 test('October total reconciles to the ledger, weeks and category amounts', () => {
-  const spending = getSpending(purchases, periods[0], periods[1]);
+  const spending = getSpending(purchases, periods[0], periods);
   assert.equal(spending.ledger.length, 24);
   assert.equal(spending.cents, 1030839);
   assert.equal(spending.cents, sum(spending.ledger));
@@ -18,12 +18,39 @@ test('October total reconciles to the ledger, weeks and category amounts', () =>
   assert.equal(spending.ledger.at(-1).date, '2026-10-01');
 });
 
-test('comparison uses the prior period as its baseline', () => {
-  const september = getSpending(purchases, periods[1], periods[2]);
-  const august = getSpending(purchases, periods[2]);
-  assert.equal(september.change, (september.cents - august.cents) / august.cents);
-  assert.equal(august.change, null);
-  assert.equal(getSpending([], periods[0], periods[1]).change, null);
+test('comparison uses the adjacent calendar month even when selectable months are unordered', () => {
+  const september = getSpending(purchases, periods[1], [periods[2], periods[0], periods[1]]);
+  assert.deepEqual(september.comparison, {
+    kind: 'percentage',
+    periodLabel: 'August 2026',
+    fraction: (1003410 - 896000) / 896000,
+  });
+  const octoberWithGap = getSpending(purchases, periods[0], [periods[0], periods[2]]);
+  assert.deepEqual(octoberWithGap.comparison, { kind: 'unavailable' });
+});
+
+test('comparison distinguishes an empty baseline, two empty months and a missing month', () => {
+  const octoberOnly = purchases.filter(purchase => purchase.date >= periods[0].start);
+  assert.deepEqual(getSpending(octoberOnly, periods[0], periods).comparison, {
+    kind: 'zero-baseline',
+    periodLabel: 'September 2026',
+  });
+  assert.deepEqual(getSpending([], periods[0], periods).comparison, {
+    kind: 'both-zero',
+    periodLabel: 'September 2026',
+  });
+  assert.deepEqual(getSpending([], periods[0], [periods[0]]).comparison, { kind: 'unavailable' });
+});
+
+test('January compares with December of the previous year', () => {
+  const january = { id: '2027-01', label: 'January 2027', start: '2027-01-01', end: '2027-01-31' };
+  const december = { id: '2026-12', label: 'December 2026', start: '2026-12-01', end: '2026-12-31' };
+  const row = { id: '1', date: december.end, cents: 250, category: 'Groceries', merchant: 'Store' };
+  assert.deepEqual(getSpending([row], january, [january, december]).comparison, {
+    kind: 'percentage',
+    periodLabel: 'December 2026',
+    fraction: -1,
+  });
 });
 
 test('inclusive date boundaries populate the proper weekly bucket', () => {

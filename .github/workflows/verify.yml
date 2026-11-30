@@ -1,0 +1,53 @@
+name: Verify Daymark
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      - name: Build production image
+        run: docker build --pull --tag daymark:ci .
+
+      - name: Start and smoke-test container
+        run: |
+          set -euo pipefail
+          docker run --detach --name daymark-ci --publish 127.0.0.1:8080:8080 daymark:ci
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-max-time 20 \
+            http://127.0.0.1:8080/healthz | grep -Fx ok
+          test "$(docker exec daymark-ci id -u)" -ne 0
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests against the container
+        env:
+          DAYMARK_BASE_URL: http://127.0.0.1:8080
+        run: npm run test:e2e
+
+      - name: Show container logs on failure
+        if: failure()
+        run: |
+          if docker container inspect daymark-ci >/dev/null 2>&1; then
+            docker logs daymark-ci
+          fi
+
+      - name: Remove test container
+        if: always()
+        run: docker rm --force daymark-ci 2>/dev/null || true

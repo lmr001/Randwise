@@ -9,18 +9,23 @@ let browser;
 let baseUrl;
 
 before(async () => {
-  processServer = spawn(process.execPath, ['deploy/server.mjs'], {
-    env: { ...process.env, HOST: '127.0.0.1', PORT: '0' },
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
+  const deployedUrl = process.env.DAYMARK_BASE_URL;
+  if (deployedUrl) {
+    baseUrl = new URL(deployedUrl).origin;
+  } else {
+    processServer = spawn(process.execPath, ['deploy/server.mjs'], {
+      env: { ...process.env, HOST: '127.0.0.1', PORT: '0' },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
 
-  const [startup] = await Promise.race([
-    once(processServer.stdout, 'data'),
-    once(processServer, 'exit').then(() => { throw new Error('Build the dashboard before running browser tests.'); }),
-  ]);
-  const port = String(startup).match(/port (\d+)/)?.[1];
-  assert.ok(port, 'Production server should report its assigned port');
-  baseUrl = `http://127.0.0.1:${port}`;
+    const [startup] = await Promise.race([
+      once(processServer.stdout, 'data'),
+      once(processServer, 'exit').then(() => { throw new Error('Build the dashboard before running browser tests.'); }),
+    ]);
+    const port = String(startup).match(/port (\d+)/)?.[1];
+    assert.ok(port, 'Production server should report its assigned port');
+    baseUrl = `http://127.0.0.1:${port}`;
+  }
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROME_EXECUTABLE || undefined });
 }, { timeout: 30_000 });
 
@@ -170,6 +175,18 @@ test('mobile dock switches screens and desktop keeps both sections available', a
     await transactions.waitFor();
     await page.locator('.sidebar').waitFor();
     await page.locator('.app-dock').waitFor({ state: 'hidden' });
+  } finally {
+    await page.close();
+  }
+});
+
+test('the dashboard names the comparison month and explains missing history', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(baseUrl);
+    await page.getByText('vs September 2026', { exact: true }).waitFor({ timeout: 5_000 });
+    await page.getByLabel('Period').selectOption({ label: 'August 2026' });
+    await page.getByText('No data for the previous month').waitFor({ timeout: 5_000 });
   } finally {
     await page.close();
   }

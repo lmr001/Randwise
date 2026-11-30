@@ -2,6 +2,8 @@
 
 Daymark shows how a fictional South African customer spent money across three months. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
 
+Read the [engineering case study](docs/engineering-case-study.md) for the architecture, design decisions, and tradeoffs.
+
 ## Phone and desktop layouts
 
 On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with a sidebar for quick navigation.
@@ -43,6 +45,8 @@ npm run test:e2e
 
 Unit tests check totals, calendar boundaries, comparisons, and filter intersection. Browser tests start the production server on an available localhost port and check period changes, keyboard-accessible controls, filtering, pagination, chart totals, and responsive layout. To use an installed Chromium-based browser, set `PLAYWRIGHT_CHROME_EXECUTABLE` to its executable path before running the browser tests.
 
+The [GitHub Actions workflow](.github/workflows/verify.yml) builds the production image, checks the health endpoint and runtime user, and runs the browser suite against the container. To run the suite against an already-running build, set `DAYMARK_BASE_URL=http://127.0.0.1:8080` when invoking `npm run test:e2e`. Use loopback so the offline test can register its service worker.
+
 ## Run with Docker
 
 ```sh
@@ -63,6 +67,6 @@ The weekly chart uses Apache ECharts, bundled locally, and adapts the [Awesome D
 - `src/ui/` contains the React dashboard, navigation, chart and summary components, ledger, and localised formatting. The charts and ledger derive their values from the same purchase set. Ledger filters leave the period-wide figures intact.
 - `deploy/` contains the production static server. The application uses bundled assets and makes no external service requests.
 
-Weeks are date buckets of up to seven days starting on the first day of the selected month. The earliest fixture month has no previous-period comparison. Purchases represent outflows only. The dashboard ships synthetic data and does not connect to bank accounts.
+Weeks are date buckets of up to seven days starting on the first day of the selected month. Month comparisons use the immediately preceding calendar month. A missing month, a zero baseline, and two zero-spend months produce different messages. Purchases represent outflows only. The dashboard ships synthetic data and does not connect to bank accounts.
 
 See [the product plan](docs/product-plan.md) and [the design handoff](docs/design.md) for scope and interaction details.
