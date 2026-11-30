@@ -1,5 +1,7 @@
 import type { Period, Purchase } from '../domain/spending.ts';
 
+export const sampleCustomer = { firstName: 'Nandi' } as const;
+
 export const periods = [
   { id: '2026-10', label: 'October 2026', start: '2026-10-01', end: '2026-10-31' },
   { id: '2026-09', label: 'September 2026', start: '2026-09-01', end: '2026-09-30' },

@@ -88,6 +88,7 @@ h1, h2, p { margin: 0; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 23px; }
 h1 { font-size: clamp(1.85rem, 3vw, 2.375rem); line-height: 1.12; font-weight: 760; letter-spacing: -0.045em; }
 .page-heading p { margin-top: 7px; color: var(--muted); font-size: 14px; }
+.page-heading .customer-greeting { margin: 0 0 6px; color: var(--accent); font-weight: 650; }
 .period-select, .search-control { position: relative; }
 .period-select > svg, .search-control > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; color: var(--muted); }
 .period-select .select, .search-control .input { padding-left: 39px; }
