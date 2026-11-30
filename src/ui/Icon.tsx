@@ -10,6 +10,7 @@ const paths = {
   search: 'M20 20l-4.5-4.5m2-4.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z',
   chevron: 'm6 9 6 6 6-6',
   check: 'm5 12 4 4L19 6',
+  funnel: 'M3 4h18v3l-7 7v5l-4 2v-7L3 7V4Zm0 3h18',
   groceries: 'M3 9h18l-2 11H5L3 9Zm4 0 3-5m7 5-3-5M9 13v3m6-3v3',
   shopping: 'M5 7h14l2 14H3L5 7Zm4 2V6a3 3 0 0 1 6 0v3',
   transport: 'M4 17h16v-5l-2-6H6l-2 6v5Zm2 0v3m12-3v3M4 12h16M7 14.5h1m8 0h1',

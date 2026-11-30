@@ -30,7 +30,7 @@ flowchart LR
 
 | Decision | Benefit | Cost or limit |
 | --- | --- | --- |
-| Keep a small sample dataset in the browser | The reviewer can run the project without credentials, external services, or a database. The numbers are deterministic and easy to audit. | The model assumes complete calendar months and purchase outflows. Live accounts would require validated ingestion, authentication, and authorization. |
+| Keep a small sample dataset in the browser | The reviewer can run the project without credentials, external services, or a database. Each browser profile has a seed that keeps its mock numbers stable and easy to audit. | The model assumes complete calendar months and purchase outflows. Live accounts would require validated ingestion, authentication, and authorization. |
 | Use pure functions and typed outcomes for spending rules | Tests can exercise financial rules without starting a browser. The UI can explain missing history and zero spending accurately. | Runtime validation belongs at any future data-ingestion boundary. TypeScript types alone cannot validate external payloads. |
 | Share one React app across layouts | The phone and desktop flows use the same rules, filters, and accessible controls. | Browser behavior and installation vary by device. Home Screen behavior still needs a physical iPhone check, and offline use on an iPhone requires HTTPS. |
 | Lazy-load ECharts and keep exact totals in HTML | The chart supports interactive filtering while keyboard users retain direct access to the values. The chart code loads separately from the main bundle. | The chart chunk is about 500 kB minified and 169 kB gzipped. A simple SVG or native control implementation would reduce the transfer size at the cost of owning more interaction code. |

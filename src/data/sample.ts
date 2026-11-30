@@ -1,6 +1,9 @@
 import type { Period, Purchase } from '../domain/spending.ts';
 
+export const blackFriday = { label: 'Black Friday', date: '2026-11-27' } as const;
+
 export const periods = [
+  { id: '2026-11', label: 'November 2026', start: '2026-11-01', end: '2026-11-30' },
   { id: '2026-10', label: 'October 2026', start: '2026-10-01', end: '2026-10-31' },
   { id: '2026-09', label: 'September 2026', start: '2026-09-01', end: '2026-09-30' },
   { id: '2026-08', label: 'August 2026', start: '2026-08-01', end: '2026-08-31' },
@@ -19,6 +22,34 @@ function makePurchases(month: string, rows: SampleRow[]): Purchase[] {
 }
 
 export const purchases: readonly Purchase[] = [
+  ...makePurchases('2026-11', [
+    ['Checkers', 'Groceries', 30, 61850],
+    ['Uber', 'Transport', 29, 11600],
+    ['Bootlegger Coffee', 'Dining', 28, 10200],
+    ['Takealot', 'Shopping', 27, 149900],
+    ['Cape Union Mart', 'Shopping', 27, 89900],
+    ['Superbalist', 'Shopping', 27, 69900],
+    ['Checkers', 'Groceries', 27, 41950],
+    ['Uber', 'Transport', 27, 12800],
+    ['Nando’s', 'Dining', 27, 17900],
+    ['Pick n Pay', 'Groceries', 24, 71950],
+    ['Gautrain', 'Transport', 23, 20200],
+    ['The Bioscope', 'Entertainment', 21, 24500],
+    ['Woolworths', 'Groceries', 19, 85950],
+    ['Shell', 'Transport', 18, 76500],
+    ['Seattle Coffee Co.', 'Dining', 16, 9500],
+    ['Netflix', 'Entertainment', 14, 16900],
+    ['Checkers', 'Groceries', 13, 66100],
+    ['Nando’s', 'Dining', 12, 24900],
+    ['Takealot', 'Shopping', 10, 31900],
+    ['Pick n Pay', 'Groceries', 8, 58800],
+    ['Uber', 'Transport', 7, 13900],
+    ['Ster-Kinekor', 'Entertainment', 6, 32800],
+    ['Shell', 'Transport', 5, 68200],
+    ['Woolworths Café', 'Dining', 4, 21100],
+    ['Woolworths', 'Groceries', 2, 78100],
+    ['Spotify', 'Entertainment', 1, 7499],
+  ]),
   ...makePurchases('2026-10', [
     ['Checkers', 'Groceries', 30, 68450],
     ['Uber', 'Transport', 29, 11200],

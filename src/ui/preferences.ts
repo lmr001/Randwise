@@ -1,6 +1,7 @@
 interface Preferences {
   period?: string;
   week?: string;
+  eventDate?: string;
   category?: string;
   search?: string;
 }
@@ -16,6 +17,7 @@ export function readPreferences(): Preferences {
     return {
       period: typeof values.period === 'string' ? values.period : undefined,
       week: typeof values.week === 'string' ? values.week : undefined,
+      eventDate: typeof values.eventDate === 'string' ? values.eventDate : undefined,
       category: typeof values.category === 'string' ? values.category : undefined,
       search: typeof values.search === 'string' ? values.search : undefined,
     };
@@ -48,4 +50,19 @@ export function saveCustomerName(name: string) {
   } catch {
     // Personalization still works for the current session.
   }
+}
+
+export function getOrCreateDatasetSeed(): number {
+  const seedKey = 'randwise.dataset-seed.v1';
+  const nextSeed = crypto.getRandomValues(new Uint32Array(1))[0];
+  try {
+    const stored = localStorage.getItem(seedKey);
+    if (stored !== null && /^\d+$/.test(stored) && Number(stored) <= 0xffffffff) {
+      return Number(stored);
+    }
+    localStorage.setItem(seedKey, String(nextSeed));
+  } catch {
+    // Storage can be disabled. Keep the generated values for this visit.
+  }
+  return nextSeed;
 }

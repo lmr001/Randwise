@@ -37,12 +37,14 @@ after(async () => {
   }
 });
 
-async function openDashboard(page, hash = '') {
+const displayedCents = text => Number(text.replace(/\D/g, ''));
+
+async function openDashboard(page, hash = '', month = 'October 2026') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(baseUrl + hash);
   await page.getByLabel('What should we call you?').fill('Nandi');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('main').locator('h1').waitFor();
+  await page.getByLabel('Period').selectOption({ label: month });
 }
 
 test('first launch sorts sample receipts and remembers the visitor name', async () => {
@@ -51,12 +53,47 @@ test('first launch sorts sample receipts and remembers the visitor name', async 
     await page.goto(baseUrl);
     const name = page.getByLabel('What should we call you?');
     await name.fill('  Aisha  ');
+    const started = performance.now();
     await page.getByRole('button', { name: 'Continue' }).tap();
     await page.getByText('Organising sample purchases by category.', { exact: true }).waitFor();
     await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
+    const originalSpend = await page.locator('.summary-primary .metric-value').innerText();
+    assert.ok(performance.now() - started >= 4900);
     await page.reload();
     await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
     assert.equal(await name.count(), 0);
+    assert.equal(await page.locator('.summary-primary .metric-value').innerText(), originalSpend);
+
+    const otherProfile = await browser.newPage();
+    try {
+      await openDashboard(otherProfile, '', 'November 2026');
+      assert.notEqual(await otherProfile.locator('.summary-primary .metric-value').innerText(), originalSpend);
+    } finally {
+      await otherProfile.close();
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('November highlights Black Friday and opens its six purchases on a phone', async () => {
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+  try {
+    await openDashboard(page, '', 'November 2026');
+    const event = page.getByRole('region', { name: 'Black Friday spending' });
+    const eventTotal = displayedCents(await event.locator('.event-total').innerText());
+    await event.getByRole('link', { name: 'View Black Friday purchases' }).tap();
+    await page.getByRole('heading', { name: 'Transactions', level: 1 }).waitFor();
+    await page.getByText('Black Friday · 27 Nov', { exact: true }).waitFor();
+    await page.getByText('6 of 26 purchases', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('rowheader').count(), 6);
+    const amounts = await page.locator('#transactions tbody .amount').allTextContents();
+    assert.equal(amounts.reduce((total, amount) => total + displayedCents(amount), 0), eventTotal);
+    await page.getByRole('button', { name: 'Clear filters' }).tap();
+    await page.getByText('26 of 26 purchases', { exact: true }).waitFor();
+    await page.getByLabel('Period').selectOption({ label: 'October 2026' });
+    await page.getByRole('link', { name: 'Overview', exact: true }).tap();
+    assert.equal(await event.count(), 0);
   } finally {
     await page.close();
   }
@@ -151,8 +188,9 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
     await bars.first().tap();
     const breakdown = page.getByRole('region', { name: 'Weekly spending breakdown' });
     await breakdown.getByText('Groceries', { exact: true }).waitFor();
-    await breakdown.getByText(/1\s136,20/).waitFor();
-    await breakdown.getByText(/2\s411,19/).waitFor();
+    const amounts = (await breakdown.locator('dd').allTextContents()).map(displayedCents);
+    const weekTotal = amounts.pop();
+    assert.equal(amounts.reduce((total, amount) => total + amount, 0), weekTotal);
     const remove = page.getByRole('button', { name: /Clear week filter/ });
     const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
     await page.getByRole('link', { name: 'View filtered transactions (7)' }).tap();
@@ -162,7 +200,8 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
 
     await page.getByText('View weekly totals').click();
     const firstWeek = page.locator('.weekly-details button').first();
-    assert.match(await firstWeek.innerText(), /1–7 Oct\s+R\s*2\s411,19/);
+    assert.match(await firstWeek.innerText(), /^1–7 Oct/);
+    assert.equal(displayedCents(await firstWeek.locator('.week-amount').innerText()), weekTotal);
     await firstWeek.focus();
     await page.keyboard.press('Enter');
     assert.equal(await firstWeek.getAttribute('aria-pressed'), 'true');

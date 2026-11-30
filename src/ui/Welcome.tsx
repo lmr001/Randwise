@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Purchase } from '../domain/spending.ts';
-import { CategoryIcon } from './Icon.tsx';
+import { CategoryIcon, Icon } from './Icon.tsx';
 import { rand } from './format.ts';
 
-const sortingDuration = 850;
+const sortingDuration = 5000;
 
 interface WelcomeProps {
   slips: readonly Purchase[];
@@ -44,16 +44,24 @@ export function Welcome({ slips, onContinue }: WelcomeProps) {
         </div>
 
         <div className="slip-stage" data-sorting={sorting} aria-hidden="true">
-          {slips.map(slip => (
-            <div className="slip-slot" key={slip.id}>
-              <div className="startup-slip">
+          <div className="slip-feed">
+            {slips.map(slip => (
+              <div className="startup-slip" key={slip.id}>
                 <CategoryIcon category={slip.category} />
                 <span>{slip.merchant}</span>
                 <strong>{rand(slip.cents)}</strong>
               </div>
-              <div className="slip-destination">{slip.category}</div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="slip-funnel"><Icon name="funnel" size={50} /></div>
+          <div className="slip-results">
+            {slips.map(slip => (
+              <div className="slip-destination" key={slip.id}>
+                <span>{slip.category}</span>
+                <strong>{rand(slip.cents)}</strong>
+              </div>
+            ))}
+          </div>
         </div>
 
         <form className="welcome-form" onSubmit={submit}>

@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { filterPurchases, getSpending } from '../src/domain/spending.ts';
-import { periods, purchases } from '../src/data/sample.ts';
+import { personalizePurchases } from '../src/data/personalize.ts';
+import { blackFriday, periods, purchases } from '../src/data/sample.ts';
 
+const [november, october, september, august] = periods;
 const sum = (items) => items.reduce((total, item) => total + item.cents, 0);
 
 test('October total reconciles to the ledger, weeks and category amounts', () => {
-  const spending = getSpending(purchases, periods[0], periods);
+  const spending = getSpending(purchases, october, periods);
   assert.equal(spending.ledger.length, 24);
   assert.equal(spending.cents, 1030839);
   assert.equal(spending.cents, sum(spending.ledger));
@@ -23,27 +25,27 @@ test('October total reconciles to the ledger, weeks and category amounts', () =>
 });
 
 test('comparison uses the adjacent calendar month even when selectable months are unordered', () => {
-  const september = getSpending(purchases, periods[1], [periods[2], periods[0], periods[1]]);
-  assert.deepEqual(september.comparison, {
+  const spending = getSpending(purchases, september, [august, october, september]);
+  assert.deepEqual(spending.comparison, {
     kind: 'percentage',
     periodLabel: 'August 2026',
     fraction: (1003410 - 896000) / 896000,
   });
-  const octoberWithGap = getSpending(purchases, periods[0], [periods[0], periods[2]]);
+  const octoberWithGap = getSpending(purchases, october, [october, august]);
   assert.deepEqual(octoberWithGap.comparison, { kind: 'unavailable' });
 });
 
 test('comparison distinguishes an empty baseline, two empty months and a missing month', () => {
-  const octoberOnly = purchases.filter(purchase => purchase.date >= periods[0].start);
-  assert.deepEqual(getSpending(octoberOnly, periods[0], periods).comparison, {
+  const octoberOnly = purchases.filter(purchase => purchase.date >= october.start);
+  assert.deepEqual(getSpending(octoberOnly, october, periods).comparison, {
     kind: 'zero-baseline',
     periodLabel: 'September 2026',
   });
-  assert.deepEqual(getSpending([], periods[0], periods).comparison, {
+  assert.deepEqual(getSpending([], october, periods).comparison, {
     kind: 'both-zero',
     periodLabel: 'September 2026',
   });
-  assert.deepEqual(getSpending([], periods[0], [periods[0]]).comparison, { kind: 'unavailable' });
+  assert.deepEqual(getSpending([], october, [october]).comparison, { kind: 'unavailable' });
 });
 
 test('January compares with December of the previous year', () => {
@@ -58,7 +60,6 @@ test('January compares with December of the previous year', () => {
 });
 
 test('inclusive date boundaries populate the proper weekly bucket', () => {
-  const october = periods[0];
   const rows = ['2026-09-30', '2026-10-01', '2026-10-07', '2026-10-08', '2026-10-31', '2026-11-01']
     .map((date) => ({ id: date, date, cents: 100, category: 'Groceries', merchant: 'Store' }));
   const spending = getSpending(rows, october);
@@ -68,14 +69,14 @@ test('inclusive date boundaries populate the proper weekly bucket', () => {
 });
 
 test('merchant and category filters intersect and tolerate casing and spaces', () => {
-  const { ledger } = getSpending(purchases, periods[0]);
+  const { ledger } = getSpending(purchases, october);
   assert.equal(filterPurchases(ledger, ' checkERS ', 'Groceries').length, 3);
   assert.deepEqual(filterPurchases(ledger, 'checkers', 'Transport'), []);
   assert.deepEqual(filterPurchases(ledger, '', ''), ledger);
 });
 
 test('week filters include both endpoints and intersect with merchant and category', () => {
-  const { ledger, weeks } = getSpending(purchases, periods[0]);
+  const { ledger, weeks } = getSpending(purchases, october);
   const finalWeek = weeks.at(-1);
   assert.equal(finalWeek.start, '2026-10-29');
   assert.equal(finalWeek.end, '2026-10-31');
@@ -85,4 +86,27 @@ test('week filters include both endpoints and intersect with merchant and catego
   assert.equal(matches[0].date, week.end);
   assert.equal(matches.at(-1).date, week.start);
   assert.deepEqual(filterPurchases(ledger, 'checkers', 'Groceries', week).map(({ date }) => date), ['2026-10-05']);
+});
+
+test('Black Friday spending reconciles to the November ledger and excludes nearby days', () => {
+  const spending = getSpending(purchases, november, periods);
+  const rows = filterPurchases(spending.ledger, '', '', { start: blackFriday.date, end: blackFriday.date });
+  assert.equal(spending.ledger.length, 26);
+  assert.equal(rows.length, 6);
+  assert.equal(sum(rows), 382350);
+  assert.ok(rows.every(row => row.date === '2026-11-27'));
+  assert.equal(spending.comparison.periodLabel, 'October 2026');
+});
+
+test('mock amounts are stable for a profile and vary across seeds without changing purchase identities', () => {
+  const first = personalizePurchases(purchases, 42);
+  const second = personalizePurchases(purchases, 84);
+  assert.deepEqual(personalizePurchases(purchases, 42), first);
+  assert.notDeepEqual(first.map(row => row.cents), second.map(row => row.cents));
+  for (const [index, { cents, ...identity }] of first.entries()) {
+    const { cents: sourceCents, ...sourceIdentity } = purchases[index];
+    assert.deepEqual(identity, sourceIdentity);
+    assert.ok(Number.isInteger(cents));
+    assert.ok(cents >= Math.round(sourceCents * 0.8) && cents <= Math.round(sourceCents * 1.2));
+  }
 });

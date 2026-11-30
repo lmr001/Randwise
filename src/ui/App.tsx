@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { periods, purchases } from '../data/sample.ts';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { personalizePurchases } from '../data/personalize.ts';
+import { blackFriday, periods, purchases } from '../data/sample.ts';
 import { Dashboard } from './Dashboard.tsx';
 import { readCustomerName, saveCustomerName } from './preferences.ts';
 import { Welcome } from './Welcome.tsx';
 
-const sampleSlips = purchases.slice(0, 3);
-
-export function App() {
+export function App({ datasetSeed }: { datasetSeed: number }) {
+  const profilePurchases = useMemo(() => personalizePurchases(purchases, datasetSeed), [datasetSeed]);
   const [name, setName] = useState(readCustomerName);
   const [justWelcomed, setJustWelcomed] = useState(false);
 
@@ -21,6 +21,6 @@ export function App() {
   }, [justWelcomed]);
 
   return name
-    ? <Dashboard purchases={purchases} periods={periods} customer={{ firstName: name }} />
-    : <Welcome slips={sampleSlips} onContinue={openDashboard} />;
+    ? <Dashboard purchases={profilePurchases} periods={periods} spendingEvent={blackFriday} customer={{ firstName: name }} />
+    : <Welcome slips={profilePurchases.slice(0, 3)} onContinue={openDashboard} />;
 }

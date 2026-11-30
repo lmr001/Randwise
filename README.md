@@ -1,10 +1,10 @@
 # Randwise · Customer Spending Insights
 
-Randwise shows how a fictional South African customer spent money across three months. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
+Randwise shows how a fictional South African customer spent money across four months. November includes a Black Friday spending spotlight that opens the purchases from 27 November. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
 
 Read the [engineering case study](docs/engineering-case-study.md) for the architecture, design decisions, and tradeoffs.
 
-On first launch, Randwise asks what to call you and shows a short sample receipt-sorting animation. The name is stored on the device and used in the Overview greeting. The app opens the dashboard directly on later visits and skips the animation when reduced motion is enabled.
+On first launch, Randwise asks what to call you and shows a five-second animation of sample receipts falling one by one through a funnel into their spending categories. The name is stored on the device and used in the Overview greeting. Each browser profile gets its own mock purchase amounts, generated from a local seed so the same values return on reload and offline. The app opens the dashboard directly on later visits and skips the animation when reduced motion is enabled.
 
 ## Phone and desktop layouts
 
