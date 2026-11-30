@@ -60,6 +60,7 @@ export function getSpending(
     start: new Date(startTime + index * 7 * dayMs).toISOString().slice(0, 10),
     end: new Date(Math.min(startTime + (index * 7 + 6) * dayMs, endTime)).toISOString().slice(0, 10),
     cents: 0,
+    categoryCents: new Map<string, number>(),
   }));
   const categoryTotals = new Map<string, number>();
 
@@ -68,7 +69,9 @@ export function getSpending(
     cents += purchase.cents;
     categoryTotals.set(purchase.category, (categoryTotals.get(purchase.category) ?? 0) + purchase.cents);
     const week = Math.floor((Date.parse(purchase.date) - startTime) / (dayMs * 7));
-    weeks[week].cents += purchase.cents;
+    const bucket = weeks[week];
+    bucket.cents += purchase.cents;
+    bucket.categoryCents.set(purchase.category, (bucket.categoryCents.get(purchase.category) ?? 0) + purchase.cents);
   }
 
   const categories = Array.from(categoryTotals, ([label, amount]) => ({

@@ -1,16 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { init, use, type EChartsType } from 'echarts/core';
 import { BarChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
-import type { getSpending, Period } from '../domain/spending.ts';
+import type { getSpending } from '../domain/spending.ts';
 import { dayAndMonth, rand } from './format.ts';
 
 use([BarChart, GridComponent, TooltipComponent, SVGRenderer]);
 
+const categoryColors: ReadonlyMap<string, string> = new Map([
+  ['Groceries', '#2563eb'],
+  ['Transport', '#0891b2'],
+  ['Shopping', '#7c3aed'],
+  ['Dining', '#d97706'],
+  ['Entertainment', '#64748b'],
+]);
+
+const colorFor = (category: string) => categoryColors.get(category) ?? '#64748b';
+
 interface TrendProps {
   weeks: ReturnType<typeof getSpending>['weeks'];
-  period: Period;
+  categories: ReturnType<typeof getSpending>['categories'];
   selected?: number;
   onSelect: (index?: number) => void;
 }
@@ -23,10 +33,12 @@ function compactRand(cents: number) {
   return cents >= 100_000 ? `R${cents / 100_000}k` : `R${cents / 100}`;
 }
 
-export default function Trend({ weeks, period, selected, onSelect }: TrendProps) {
+export default function Trend({ weeks, categories, selected, onSelect }: TrendProps) {
   const container = useRef<HTMLDivElement>(null);
   const chart = useRef<EChartsType>(null);
   const totals = useRef<HTMLElement>(null);
+  const seriesLabels = useMemo(() => categories.map(({ label }) => label).sort(), [categories]);
+  const selectedWeek = selected === undefined ? undefined : weeks[selected];
 
   useEffect(() => {
     const element = container.current;
@@ -56,7 +68,6 @@ export default function Trend({ weeks, period, selected, onSelect }: TrendProps)
     if (!instance || !element) return;
 
     const colors = getComputedStyle(element);
-    const accent = colors.getPropertyValue('--accent').trim();
     const muted = colors.getPropertyValue('--muted').trim();
 
     instance.setOption({
@@ -76,44 +87,61 @@ export default function Trend({ weeks, period, selected, onSelect }: TrendProps)
         axisLabel: { color: muted, formatter: compactRand },
         splitLine: { lineStyle: { color: colors.getPropertyValue('--line').trim() } },
       },
-      series: [{
+      series: seriesLabels.map(label => ({
         type: 'bar',
-        name: 'Spend',
+        stack: 'spending',
+        name: label,
         barMaxWidth: 60,
-        emphasis: { itemStyle: { color: accent } },
+        itemStyle: { color: colorFor(label) },
         data: weeks.map((week, index) => ({
           name: weekLabel(week),
-          value: week.cents,
-          itemStyle: {
-            color: selected === index ? accent : colors.getPropertyValue('--chart-blue').trim(),
-            borderRadius: [5, 5, 0, 0],
-          },
+          value: week.categoryCents.get(label) ?? 0,
+          itemStyle: { opacity: selected === undefined || selected === index ? 1 : 0.48 },
         })),
-      }],
-    });
+      })),
+    }, { replaceMerge: ['series'] });
     const onBarClick = ({ dataIndex }: { dataIndex: number }) => {
       onSelect(selected === dataIndex ? undefined : dataIndex);
     };
     instance.on('click', 'series.bar', onBarClick);
     return () => { instance.off('click', onBarClick); };
-  }, [weeks, selected, onSelect]);
+  }, [weeks, seriesLabels, selected, onSelect]);
 
   return (
     <section className="panel trend-panel" aria-labelledby="trend-title">
       <div className="panel-heading">
         <div>
           <h2 id="trend-title">Spending over time</h2>
-          <p>Select a week in {period.label} to filter transactions.</p>
+          <p>Weekly spending by category. Select a week to filter transactions.</p>
         </div>
       </div>
-      {selected !== undefined && (
+      {selectedWeek && (
         <button className="btn btn-sm week-filter" type="button" aria-controls="transactions"
-          aria-label={`Clear week filter for ${weekLabel(weeks[selected])}`}
+          aria-label={`Clear week filter for ${weekLabel(selectedWeek)}`}
           onClick={() => { totals.current?.focus(); onSelect(undefined); }}>
-          {weekLabel(weeks[selected])} <span aria-hidden="true">×</span>
+          {weekLabel(selectedWeek)} <span aria-hidden="true">×</span>
         </button>
       )}
       <div className="weekly-chart" ref={container} aria-hidden="true" />
+      <ul className="chart-key" aria-label="Chart categories">
+        {seriesLabels.map(label => <li key={label}><i style={{ backgroundColor: colorFor(label) }} />{label}</li>)}
+      </ul>
+      <div aria-live="polite">
+        {selectedWeek && (
+          <section className="week-breakdown" aria-label="Weekly spending breakdown">
+            <h3>{weekLabel(selectedWeek)} breakdown</h3>
+            <dl>
+              {seriesLabels.filter(label => selectedWeek.categoryCents.has(label)).map(label => (
+                <div key={label}>
+                  <dt><i style={{ backgroundColor: colorFor(label) }} />{label}</dt>
+                  <dd>{rand(selectedWeek.categoryCents.get(label) ?? 0)}</dd>
+                </div>
+              ))}
+              <div className="week-breakdown-total"><dt>Total</dt><dd>{rand(selectedWeek.cents)}</dd></div>
+            </dl>
+          </section>
+        )}
+      </div>
       <details className="weekly-details">
         <summary ref={totals}>View weekly totals</summary>
         <dl>{weeks.map((week, index) => (

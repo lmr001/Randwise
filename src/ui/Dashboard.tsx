@@ -49,12 +49,11 @@ export function Dashboard({ customer, purchases, periods }: DashboardProps) {
     <Layout>
       <div className="page-heading">
         <div>
-          <p className="overview-title customer-greeting">Hi, {customer.firstName}</p>
           <h1>
-            <span className="overview-title">Spending overview</span>
+            <span className="overview-title welcome-title">Welcome back, {customer.firstName}</span>
             <span className="transactions-title">Transactions</span>
           </h1>
-          <p>{Number(period.start.slice(-2))}–{Number(period.end.slice(-2))} {period.label}</p>
+          <p><span className="overview-title">Spending for </span>{Number(period.start.slice(-2))}–{Number(period.end.slice(-2))} {period.label}</p>
         </div>
         <div className="period-select">
           <label htmlFor="period" className="sr-only">Period</label>
@@ -72,13 +71,13 @@ export function Dashboard({ customer, purchases, periods }: DashboardProps) {
             <div className="panel-heading">
               <div>
                 <h2 id="trend-loading-title">Spending over time</h2>
-                <p>Select a week in {period.label} to filter transactions.</p>
+                <p>Weekly spending by category. Select a week to filter transactions.</p>
               </div>
             </div>
             <div className="weekly-chart"><p role="status" className="muted">Loading weekly spending…</p></div>
             <div className="weekly-details weekly-details-placeholder" aria-hidden="true" />
           </section>}>
-            <Trend weeks={spending.weeks} period={period} selected={week ? weekIndex : undefined}
+            <Trend weeks={spending.weeks} categories={spending.categories} selected={week ? weekIndex : undefined}
               onSelect={index => setWeekStart(index === undefined ? undefined : spending.weeks[index]?.start)} />
           </Suspense>
           <Categories categories={spending.categories} selected={category}

@@ -62,7 +62,7 @@ test('period, chart filter, search, empty state and pagination agree', async () 
   page.on('pageerror', (error) => errors.push(error));
   try {
     await page.goto(baseUrl);
-    await page.getByRole('heading', { name: 'Spending overview' }).waitFor();
+    await page.getByRole('heading', { name: 'Welcome back, Nandi', level: 1 }).waitFor();
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').textContent(), 'Skip to main content');
     assert.equal(await page.getByRole('row').count(), 7);
@@ -90,7 +90,7 @@ test('period, chart filter, search, empty state and pagination agree', async () 
 
     await page.getByLabel('Period').selectOption({ label: 'September 2026' });
     await page.getByText('13 of 13 purchases').waitFor();
-    await page.getByText('1–30 September 2026', { exact: true }).waitFor();
+    await page.getByText('Spending for 1–30 September 2026', { exact: true }).waitFor();
     await page.getByText('View weekly totals').click();
     assert.equal(await page.locator('.weekly-details dt').count(), 5);
     assert.deepEqual(errors, []);
@@ -119,8 +119,12 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     await page.goto(baseUrl);
-    const bars = page.locator('.weekly-chart svg path[fill="#7bbad5"]');
+    const bars = page.locator('.weekly-chart svg path[fill="#2563eb"]');
     await bars.first().tap();
+    const breakdown = page.getByRole('region', { name: 'Weekly spending breakdown' });
+    await breakdown.getByText('Groceries', { exact: true }).waitFor();
+    await breakdown.getByText(/1\s136,20/).waitFor();
+    await breakdown.getByText(/2\s411,19/).waitFor();
     const remove = page.getByRole('button', { name: /Clear week filter/ });
     const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
     await page.getByRole('link', { name: 'View filtered transactions (7)' }).tap();
@@ -185,6 +189,7 @@ test('mobile dock switches screens and desktop keeps both sections available', a
     const overview = page.locator('#overview');
     const transactions = page.locator('#transactions');
     await overview.waitFor();
+    await page.getByRole('heading', { name: 'Welcome back, Nandi', level: 1 }).waitFor();
     await transactions.waitFor({ state: 'hidden' });
     await nav.getByRole('link', { name: 'Transactions' }).tap();
     await transactions.waitFor();

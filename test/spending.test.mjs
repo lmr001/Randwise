@@ -11,6 +11,10 @@ test('October total reconciles to the ledger, weeks and category amounts', () =>
   assert.equal(spending.cents, 1030839);
   assert.equal(spending.cents, sum(spending.ledger));
   assert.equal(spending.cents, sum(spending.weeks));
+  for (const week of spending.weeks) {
+    assert.equal(week.cents, [...week.categoryCents.values()].reduce((total, cents) => total + cents, 0));
+  }
+  assert.equal(spending.weeks[0].categoryCents.get('Groceries'), 113620);
   assert.equal(spending.cents, sum(spending.categories));
   assert.equal(spending.categories[0].label, 'Groceries');
   assert.ok(Math.abs(spending.categories.reduce((total, item) => total + item.share, 0) - 1) < 1e-12);

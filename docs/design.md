@@ -1,6 +1,6 @@
 # Daymark design handoff
 
-Daymark is a personal spending dashboard for a South African customer. Lead with the selected period’s total and let customers trace that figure through spending over time, categories, and individual purchases. Use the product name in the shell and “Spending overview” as the page heading. Keep “Sample data” visible in the shell.
+Daymark is a personal spending dashboard for a South African customer. Lead with the selected period’s total and let customers trace that figure through spending over time, categories, and individual purchases. Use the product name in the shell and a first-name welcome as the Overview heading. Keep “Sample data” visible in the shell.
 
 ## Desktop layout
 
@@ -8,7 +8,7 @@ Daymark is a personal spending dashboard for a South African customer. Lead with
 ┌─────────────────────────────────────────────────────────────────────┐
 │ Daymark              [ Overview | Transactions ]        Sample data │
 ├─────────────────────────────────────────────────────────────────────┤
-│ Spending overview                                     [ Oct 2026 ] │
+│ Welcome back, Nandi                                     [ Oct 2026 ] │
 │ [ Total spent       ] [ Purchases        ] [ Top category         ] │
 │                                                                     │
 │ [ Spending over time                   ] [ By category            ] │
@@ -30,7 +30,7 @@ Daymark is a personal spending dashboard for a South African customer. Lead with
 ```text
 ┌───────────────────────────┐  ┌───────────────────────────┐
 │ Daymark       Sample data │  │ Daymark       Sample data │
-│ Spending overview         │  │ Transactions              │
+│ Welcome back, Nandi         │  │ Transactions              │
 │ [ Month                ▾ ]│  │ [ Month                ▾ ]│
 │ [ Total spent            ]│  │ [ Search merchants      ] │
 │ [ Purchases ][Top category]  │ [ Category             ▾ ]│
