@@ -76,6 +76,29 @@ test('first launch sorts sample receipts and remembers the visitor name', async 
   }
 });
 
+test('restart returns to the welcome without changing saved spending or filters', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 750 }, isMobile: true, hasTouch: true });
+  try {
+    await openDashboard(page, '', 'September 2026');
+    const monthlySpend = await page.locator('.summary-primary .metric-value').innerText();
+    await page.getByRole('link', { name: 'Transactions', exact: true }).tap();
+    await page.getByRole('searchbox', { name: 'Search merchants' }).fill('Checkers');
+    await page.getByRole('button', { name: 'Restart welcome' }).tap();
+    const name = page.getByLabel('What should we call you?');
+    assert.equal(await name.inputValue(), 'Nandi');
+    await page.getByRole('contentinfo').getByText('Created by Lance Roberts').waitFor();
+    await name.fill('Aisha');
+    await page.getByRole('button', { name: 'Continue' }).tap();
+    await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
+    assert.equal(await page.locator('.summary-primary .metric-value').innerText(), monthlySpend);
+    await page.getByRole('contentinfo').getByText('© 2026 Randwise').waitFor();
+    await page.getByRole('link', { name: 'Transactions', exact: true }).tap();
+    assert.equal(await page.getByRole('searchbox', { name: 'Search merchants' }).inputValue(), 'Checkers');
+  } finally {
+    await page.close();
+  }
+});
+
 test('November highlights Black Friday and opens its six purchases on a phone', async () => {
   const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
   try {

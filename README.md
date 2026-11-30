@@ -4,7 +4,7 @@ Randwise shows how a fictional South African customer spent money across four mo
 
 Read the [engineering case study](docs/engineering-case-study.md) for the architecture, design decisions, and tradeoffs.
 
-On first launch, Randwise asks what to call you and shows a five-second animation of sample receipts falling one by one through a funnel into their spending categories. The name is stored on the device and used in the Overview greeting. Each browser profile gets its own mock purchase amounts, generated from a local seed so the same values return on reload and offline. The app opens the dashboard directly on later visits and skips the animation when reduced motion is enabled.
+On first launch, Randwise asks what to call you and shows a five-second animation of sample receipts falling one by one through a funnel into their spending categories. The name is stored on the device and used in the Overview greeting. Each browser profile gets its own mock purchase amounts, generated from a local seed so the same values return on reload and offline. The app opens the dashboard directly on later visits and skips the animation when reduced motion is enabled. Use **Restart welcome** in the header to replay it or change your name while keeping your sample amounts and filters.
 
 ## Phone and desktop layouts
 

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
+import { SiteFooter } from './SiteFooter.tsx';
 
 function Brand() {
   return <a className="brand" href="#overview"><img src="/daymark.svg" width="36" height="36" alt="" />Randwise</a>;
@@ -19,7 +20,7 @@ function SampleBadge() {
   return <span className="sample-badge"><span aria-hidden="true" />Sample data</span>;
 }
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children, onRestart }: { children: ReactNode; onRestart: () => void }) {
   const getActive = () => location.hash === '#transactions' ? 'transactions' : 'overview';
   const [active, setActive] = useState(getActive);
 
@@ -51,10 +52,17 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="topbar">
             <Brand />
             <div className="web-nav"><Navigation active={active} /></div>
-            <SampleBadge />
+            <div className="header-actions">
+              <SampleBadge />
+              <button className="btn btn-ghost restart-button" type="button" aria-label="Restart welcome"
+                title="Restart welcome" onClick={onRestart}>
+                <Icon name="restart" size={18} /><span>Restart</span>
+              </button>
+            </div>
           </div>
         </header>
         <main id="main" tabIndex={-1} className="content">{children}</main>
+        <SiteFooter />
         <div className="mobile-dock"><Navigation dock active={active} /></div>
       </div>
     </>

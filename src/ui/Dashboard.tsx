@@ -11,13 +11,14 @@ import { readPreferences, savePreferences } from './preferences.ts';
 const Trend = lazy(() => import('./Trend.tsx'));
 
 interface DashboardProps {
+  readonly onRestart: () => void;
   readonly customer: { readonly firstName: string };
   readonly purchases: readonly Purchase[];
   readonly spendingEvent: { readonly label: string; readonly date: string };
   readonly periods: readonly [Period, ...Period[]];
 }
 
-export function Dashboard({ customer, purchases, periods, spendingEvent }: DashboardProps) {
+export function Dashboard({ customer, purchases, periods, spendingEvent, onRestart }: DashboardProps) {
   const [saved] = useState(readPreferences);
   const [periodIndex, setPeriodIndex] = useState(() => Math.max(0, periods.findIndex(period => period.id === saved.period)));
   const [weekStart, setWeekStart] = useState(saved.week);
@@ -68,7 +69,7 @@ export function Dashboard({ customer, purchases, periods, spendingEvent }: Dashb
   }
 
   return (
-    <Layout>
+    <Layout onRestart={onRestart}>
       <div className="page-heading">
         <div>
           <h1>
