@@ -1,20 +1,17 @@
 # Randwise · Customer Spending Insights
 
-Randwise shows how a fictional South African customer spent money across four months. November includes a Black Friday spending spotlight that opens the purchases from 27 November. Select a month to see its total, comparison with the preceding month, purchase count, weekly spending, and category breakdown. Select a weekly bar or category to filter purchases. Open “View weekly totals” for exact amounts and keyboard-accessible week controls. The active week filter can be cleared above the chart or in the ledger.
+Randwise is a personal spending dashboard with synthetic South African purchases in rand. It covers August through November 2026 and opens the latest month for a new profile. The [engineering case study](docs/engineering-case-study.md) explains the architecture, software principles, and tradeoffs.
 
-Read the [engineering case study](docs/engineering-case-study.md) for the architecture, design decisions, and tradeoffs.
+## Use the dashboard
 
-On first launch, Randwise asks what to call you and shows a five-second animation of sample receipts falling one by one through a funnel into their spending categories. The name is stored on the device and used in the Overview greeting. Each browser profile gets its own mock purchase amounts, generated from a local seed so the same values return on reload and offline. The app opens the dashboard directly on later visits and skips the animation when reduced motion is enabled. Use **Restart welcome** in the header to replay it or change your name while keeping your sample amounts and filters.
+- **Get started.** Enter a name and select **Continue**. A five-second funnel animation sorts sample receipts and shows their amounts under the matching categories. With reduced motion enabled, the dashboard opens immediately.
+- **Review a month.** The Overview shows total spending, purchase count, top category, and a comparison with the preceding calendar month. Weekly bars are stacked by category. Select a bar segment or a row under **View weekly totals** to see that week’s exact category amounts and filter its purchases.
+- **Explore Black Friday.** In November 2026, select **View Black Friday purchases** to open the six sample purchases from 27 November. The card total uses the same purchases shown in the ledger.
+- **Find purchases.** Search by merchant, choose a category, and page through the results. Category and merchant filters can combine with a chart week or the Black Friday date. **Clear filters** restores the full month’s ledger. The summary and charts continue to describe the full month.
+- **Replay the welcome.** Select **Restart** in the header or the circular arrow on a phone. You can keep or edit your name, then select **Continue** to replay the welcome. Your month, filters, and mock purchase amounts carry over.
+- **Switch screens.** On phones, bottom navigation switches between Overview and Transactions. On tablets and desktop, the persistent top bar jumps between sections in a shared workspace. The footer credits Lance Roberts.
 
-## Phone and desktop layouts
-
-On phones, the bottom navigation switches between the spending overview and a dedicated transaction screen. The selected month and filters carry across both screens. Charts also link directly to the filtered transaction list. On desktop, the overview and full ledger share one workspace, with Overview and Transactions in a persistent top bar.
-
-### Add Randwise to iPhone Home Screen
-
-Open the dashboard in Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, and tap **Add**. The Home Screen icon opens Randwise in a standalone window. The selected month and filters are saved on the device.
-
-The production build caches the dashboard for offline use on HTTPS or localhost after its first successful load. The current plain HTTP Wi‑Fi address requires a connection to the Mac. Browser and Home Screen storage may be separate on iPhone.
+The name and filters are stored in the browser. Each browser profile gets its own mock purchase amounts from a locally stored seed. The amounts stay consistent across reloads and offline use in that profile.
 
 ## Run locally
 
@@ -27,14 +24,20 @@ npm run dev
 
 Open the URL printed by Vite, usually http://127.0.0.1:5173.
 
-To build and serve the production bundle locally:
+To build and serve the production bundle:
 
 ```sh
 npm run build
 HOST=127.0.0.1 npm start
 ```
 
-Open http://127.0.0.1:8080. The server supports the `HOST` and `PORT` environment variables and exposes `/healthz`.
+Open http://127.0.0.1:8080. The server accepts `HOST` and `PORT` and exposes `/healthz`.
+
+### Open on an iPhone
+
+To preview from the same Wi-Fi network, start the production server with `HOST=0.0.0.0 npm start` and open `http://<your-computer-lan-ip>:8080` on the phone. Leave the computer awake and the server running. The address may change when the computer switches networks.
+
+In Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. The Home Screen app can have its own storage, separate from Safari. The production build supports offline reopening after a successful first load on HTTPS or localhost. A plain HTTP Wi-Fi address requires a connection to the server.
 
 ## Test
 
@@ -45,9 +48,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Unit tests check totals, calendar boundaries, comparisons, and filter intersection. Browser tests start the production server on an available localhost port and check period changes, keyboard-accessible controls, filtering, pagination, chart totals, and responsive layout. To use an installed Chromium-based browser, set `PLAYWRIGHT_CHROME_EXECUTABLE` to its executable path before running the browser tests.
+Domain tests cover totals, date boundaries, missing and zero baselines, filter intersection, and seeded mock data. Browser tests cover onboarding and replay, saved names and amounts, chart breakdowns, Black Friday, filtering and pagination, responsive navigation, the footer, and offline reopening.
 
-The [GitHub Actions workflow](.github/workflows/verify.yml) builds the production image, checks the health endpoint and runtime user, and runs the browser suite against the container. To run the suite against an already-running build, set `DAYMARK_BASE_URL=http://127.0.0.1:8080` when invoking `npm run test:e2e`. Use loopback so the offline test can register its service worker.
+The browser suite starts a production server on an available loopback port by default. Set `PLAYWRIGHT_CHROME_EXECUTABLE` to use an installed Chromium browser. To test an already-running production build, set `DAYMARK_BASE_URL=http://127.0.0.1:8080`. The offline test needs a secure browser context, which includes loopback.
 
 ## Run with Docker
 
@@ -56,19 +59,15 @@ docker build -t randwise .
 docker run --rm -p 8080:8080 randwise
 ```
 
-Open http://localhost:8080. The multi-stage build runs unit tests and type checks and ships the static assets with a non-root Node server. The server revalidates the HTML entry point, caches fingerprinted bundles, and exposes a container health check.
+Open http://localhost:8080. The multi-stage image builds the app and runs it as a non-root user. The static server revalidates the HTML entry point, caches fingerprinted bundles, and provides a container health check.
 
-## Chart implementation
-
-The weekly chart uses Apache ECharts, bundled locally, and adapts the [Awesome Dashboard Skill](https://github.com/shinwood/awesome-dashboard-skill) click-to-filter pattern to the React app. Week, category, and merchant filters intersect in the ledger. The summary and charts reflect the full selected month.
+The [GitHub Actions workflow](.github/workflows/verify.yml) builds the image, checks the health endpoint and runtime user, and runs the browser suite against the container. Docker execution and hosted CI still need their first verified run on a Docker-enabled machine or runner.
 
 ## Project structure
 
-- `src/domain/` defines purchase and period types and computes the ledger, category shares, weekly totals, and previous-period comparisons. Amounts use integer cents. Dates are calendar days in `YYYY-MM-DD` format.
-- `src/data/` contains deterministic sample data. The dashboard accepts purchases and periods as inputs, so another data adapter can supply the same contracts.
-- `src/ui/` contains the React dashboard, navigation, chart and summary components, ledger, and localised formatting. The charts and ledger derive their values from the same purchase set. Ledger filters leave the period-wide figures intact.
-- `deploy/` contains the production static server. The application uses bundled assets and makes no external service requests.
+- `src/domain/` owns spending calculations and ledger filtering. Amounts use integer cents and dates use ISO calendar days. Weeks are consecutive buckets of up to seven days starting on the first of the month. Comparisons distinguish missing history, a zero baseline, and two months with no spending.
+- `src/data/` contains the base fixtures and seed-based variation. Dates, merchants, categories, and IDs stay fixed while amounts vary by profile.
+- `src/ui/` contains onboarding, navigation, charts, the ledger, local preferences, and ZAR formatting. The weekly chart uses a bundled, lazy-loaded Apache ECharts implementation and adapts the [Awesome Dashboard Skill](https://github.com/shinwood/awesome-dashboard-skill) click-to-filter pattern.
+- `deploy/` contains the production static server and the build step for the versioned service worker.
 
-Weeks are date buckets of up to seven days starting on the first day of the selected month. Month comparisons use the immediately preceding calendar month. A missing month, a zero baseline, and two zero-spend months produce different messages. Purchases represent outflows only. The dashboard ships synthetic data and does not connect to bank accounts.
-
-See [the product plan](docs/product-plan.md) and [the design handoff](docs/design.md) for scope and interaction details.
+The app uses sample purchase outflows, makes no external service requests, and has no sign-in or bank connection. See the [product plan](docs/product-plan.md) for acceptance criteria and the [design handoff](docs/design.md) for layouts and interaction details.
