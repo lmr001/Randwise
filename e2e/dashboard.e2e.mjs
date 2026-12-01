@@ -421,16 +421,21 @@ test('a failed chart download leaves weekly controls and the ledger usable and r
     await openDashboard(page);
     await page.getByText('The chart couldn’t load.', { exact: false }).waitFor();
     await page.getByText('Total spent', { exact: true }).waitFor();
+    const monthlyTotal = page.locator('.summary-primary .metric-value');
+    const originalTotal = await monthlyTotal.innerText();
+    assert.ok(displayedCents(originalTotal) > 0);
     await page.getByText('View weekly totals').click();
     await page.locator('.weekly-details').getByRole('button', { name: /^1–7 Oct/ }).click();
     await page.getByText('7 of 24 purchases', { exact: true }).waitFor();
     await page.getByRole('region', { name: 'Weekly spending breakdown' }).waitFor();
     await page.getByRole('rowheader', { name: /Checkers/ }).first().waitFor();
+    assert.equal(await monthlyTotal.innerText(), originalTotal);
 
     await page.unroute(blockChart);
     await page.getByRole('button', { name: 'Reload Randwise' }).click();
     await page.locator('.weekly-chart svg').waitFor();
     assert.equal(await page.getByRole('button', { name: 'Reload Randwise' }).count(), 0);
+    assert.equal(await monthlyTotal.innerText(), originalTotal);
     await page.getByText('7 of 24 purchases', { exact: true }).waitFor();
   } finally {
     await context.close();
