@@ -88,4 +88,6 @@ On a secure origin, the active service worker serves a matching app shell and as
 - `src/ui/` contains onboarding, navigation, charts, the ledger, local preferences, and ZAR formatting. The weekly chart uses a bundled, lazy-loaded Apache ECharts implementation and adapts the [Awesome Dashboard Skill](https://github.com/shinwood/awesome-dashboard-skill) click-to-filter pattern.
 - `deploy/` contains the production static server and the build step for the versioned service worker.
 
+See the [mobile performance baseline](docs/mobile-performance.md) for measured chart cost and the [chart decision record](docs/adr/0001-keep-chart-independent-of-core-demo.md) for the feedback, alternatives, and criteria for changing the renderer.
+
 The app uses sample purchase outflows, makes no external service requests, and has no sign-in or bank connection. See the [product plan](docs/product-plan.md) for acceptance criteria and the [design handoff](docs/design.md) for layouts and interaction details.
