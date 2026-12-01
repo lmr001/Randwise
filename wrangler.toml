@@ -1,0 +1,14 @@
+name = "randwise"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "./dist"
+
+[[routes]]
+pattern = "randwise.robertsgroup.co.za"
+custom_domain = true

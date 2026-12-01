@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const template = await readFile(new URL('./service-worker.js', import.meta.url), 'utf8');
 const files = await readdir(dist, { recursive: true, withFileTypes: true });
-const urls = files.filter(file => file.isFile() && file.name !== 'service-worker.js')
+const urls = files.filter(file => file.isFile() && !['service-worker.js', '_headers'].includes(file.name))
   .map(file => '/' + relative(fileURLToPath(dist), join(file.parentPath, file.name)).split(sep).join('/'))
   .sort();
 const hash = createHash('sha256').update(template);
