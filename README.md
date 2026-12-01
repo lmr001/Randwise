@@ -17,6 +17,12 @@ Randwise is a personal spending dashboard with synthetic South African purchases
 2. Return to **Overview**. Select a segment of a weekly bar or open **View weekly totals** and choose a week. Review the exact category breakdown and the matching transactions.
 3. Switch to August to see how missing comparison history is handled. Use **Personalise demo** to try the receipt animation if you want to see it.
 
+| November overview | Black Friday transactions |
+| --- | --- |
+| <img src="docs/demo/black-friday-overview.png" width="285" alt="Mobile November overview with a Black Friday spotlight showing R 3 762,23 across six purchases"> | <img src="docs/demo/black-friday-transactions.png" width="285" alt="Mobile transaction ledger filtered to Black Friday on 27 November with all six purchases visible"> |
+
+In this sample profile, the six purchases add up to **R 3 762,23**, the same amount shown in the Black Friday spotlight.
+
 The name and filters are stored in the browser. Each browser profile gets its own mock purchase amounts from a locally stored seed. The amounts stay consistent across reloads and offline use in that profile.
 
 ## Run locally
