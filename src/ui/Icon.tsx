@@ -1,4 +1,5 @@
 const paths = {
+  home: 'm3 10 9-7 9 7v10h-6v-6H9v6H3V10Z',
   overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   ledger: 'M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1ZM9 8h6m-6 4h6m-6 4h3',
   wallet: 'M19 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13M4 7v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3m0-6v2m-3 0h4v4h-4a2 2 0 0 1 0-4Z',

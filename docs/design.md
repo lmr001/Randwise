@@ -51,14 +51,15 @@ Randwise is a personal spending dashboard for a South African customer. Lead wit
 ```
 
 - On phones up to 640 px, show one screen at a time with persistent bottom navigation. Preserve the selected month and ledger filters when switching screens.
-- Use equal-width bottom destinations with centered labels, at least 52 px of tap height, and padding for iPhone safe areas. Use 48 px form controls. Keep merchant and amount together and place date and category beneath the merchant.
+- Use a centered, floating navy dock above the iPhone safe area. Expand the active destination into an ice-blue pill with its icon and label. Give the other destination an accessible icon and keep both tap targets at least 50 px tall. Use 48 px form controls. Keep merchant and amount together and place date and category beneath the merchant.
 - On tablets, use the same top navigation with a stacked dashboard. On desktop, put the charts side by side above the full-width ledger.
 
 ## Visual tokens
 
 | Role | Value |
 | --- | --- |
-| Header and dock | White `#FFFFFF` with dark ink |
+| Header | White `#FFFFFF` with dark ink |
+| Phone dock | Navy `#14394D` with an ice-blue active pill `#BDE9FB` |
 | Workspace | Cool grey `#F4F7F9` |
 | Surface | White `#FFFFFF` |
 | Ink | `#172733`, muted `#50616E` |

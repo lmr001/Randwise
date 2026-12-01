@@ -201,7 +201,7 @@ test('widths from 320 to 1440 px fit without horizontal page overflow', async ()
     for (const width of [320, 375, 768, 900, 1041, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `width ${width}`);
-      await page.getByRole('navigation', { name: 'Dashboard sections' }).getByText('Transactions').click();
+      await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('link', { name: 'Transactions' }).click();
       assert.equal(new URL(page.url()).hash, '#transactions');
       await page.getByRole('rowheader', { name: /Checkers/ }).first().waitFor();
     }
@@ -248,7 +248,7 @@ test('chart taps and keyboard week controls filter the same ledger', async () =>
   }
 });
 
-test('mobile dock gives both destinations equal, centered tap targets', async () => {
+test('mobile dock floats centrally with reachable targets and an expanded active destination', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 750 }, isMobile: true, hasTouch: true });
   try {
     await openDashboard(page);
@@ -256,22 +256,26 @@ test('mobile dock gives both destinations equal, centered tap targets', async ()
     await dock.waitFor();
     for (const width of [320, 375, 390, 430, 640]) {
       await page.setViewportSize({ width, height: 750 });
-      const { bar, links } = await dock.evaluate(nav => ({
-        bar: nav.getBoundingClientRect().toJSON(),
-        links: Array.from(nav.querySelectorAll('a'), link => ({
-          bounds: link.getBoundingClientRect().toJSON(),
-          label: link.querySelector('span').getBoundingClientRect().toJSON(),
-        })),
-      }));
-      const [left, right] = links.map(({ bounds }) => bounds);
-      assert.equal(left.width, right.width, `equal tab widths at ${width}px`);
-      assert.equal(left.left - bar.left, bar.right - right.right);
-      assert.equal(right.left - left.right, 10);
-      assert.equal(left.top, right.top);
-      assert.equal(left.height, right.height);
-      assert.ok(left.height >= 44);
-      for (const { bounds, label } of links) {
-        assert.ok(Math.abs(bounds.left + bounds.width / 2 - label.left - label.width / 2) < 1);
+      for (const name of ['Transactions', 'Overview']) {
+        await dock.getByRole('link', { name }).tap();
+        const { bar, links } = await dock.evaluate(nav => ({
+          bar: nav.getBoundingClientRect().toJSON(),
+          links: Array.from(nav.querySelectorAll('a'), link => ({
+            bounds: link.getBoundingClientRect().toJSON(),
+            active: link.hasAttribute('aria-current'),
+            labelVisible: link.querySelector('span').checkVisibility(),
+          })),
+        }));
+        const current = links.find(link => link.active);
+        const inactive = links.find(link => !link.active);
+        assert.ok(Math.abs(bar.left - (width - bar.right)) < 1, `centered dock at ${width}px`);
+        assert.ok(bar.bottom <= 738, 'dock floats above the viewport edge');
+        assert.ok(current.bounds.width > inactive.bounds.width);
+        assert.equal(current.labelVisible, true);
+        assert.equal(inactive.labelVisible, false);
+        for (const { bounds } of links) {
+          assert.ok(bounds.width >= 44 && bounds.height >= 44);
+        }
       }
     }
   } finally {
@@ -356,7 +360,7 @@ test('Home Screen metadata is served and preferences survive an offline relaunch
     await offline.getByText('1 of 13 purchases', { exact: true }).waitFor({ timeout: 5_000 });
     assert.equal(await offline.getByLabel('Category', { exact: true }).inputValue(), 'Groceries');
     assert.equal(await offline.getByRole('searchbox').inputValue(), 'Checkers');
-    await offline.getByRole('navigation', { name: 'Dashboard sections' }).getByText('Overview').tap();
+    await offline.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('link', { name: 'Overview' }).tap();
     await offline.locator('.weekly-chart svg').waitFor({ timeout: 5_000 });
   } finally {
     await context.close();

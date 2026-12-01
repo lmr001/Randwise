@@ -10,8 +10,8 @@ function Brand() {
 function Navigation({ active, dock = false }: { active: string; dock?: boolean }) {
   return (
     <nav aria-label="Dashboard sections" className={dock ? "dock dock-md app-dock" : "section-links"}>
-      <a href="#overview" aria-current={active === 'overview' ? 'location' : undefined}><Icon name="overview" /><span>Overview</span></a>
-      <a href="#transactions" aria-current={active === 'transactions' ? 'location' : undefined}><Icon name="ledger" /><span>Transactions</span></a>
+      <a href="#overview" aria-label="Overview" aria-current={active === 'overview' ? 'location' : undefined}><Icon name={dock ? "home" : "overview"} /><span>Overview</span></a>
+      <a href="#transactions" aria-label="Transactions" aria-current={active === 'transactions' ? 'location' : undefined}><Icon name="ledger" /><span>Transactions</span></a>
     </nav>
   );
 }

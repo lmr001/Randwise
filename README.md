@@ -9,7 +9,7 @@ Randwise is a personal spending dashboard with synthetic South African purchases
 - **Explore Black Friday.** In November 2026, select **View Black Friday purchases** to open the six sample purchases from 27 November. The card total uses the same purchases shown in the ledger.
 - **Find purchases.** Search by merchant, choose a category, and page through the results. Category and merchant filters can combine with a chart week or the Black Friday date. **Clear filters** restores the full month’s ledger. The summary and charts continue to describe the full month.
 - **Replay the welcome.** Select **Restart** in the header or the circular arrow on a phone. You can keep or edit your name, then select **Continue** to replay the welcome. Your month, filters, and mock purchase amounts carry over.
-- **Switch screens.** On phones, bottom navigation switches between Overview and Transactions. On tablets and desktop, the persistent top bar jumps between sections in a shared workspace. The footer credits Lance Roberts.
+- **Switch screens.** On phones, a floating bottom dock switches between Overview and Transactions and highlights the active destination. On tablets and desktop, the persistent top bar jumps between sections in a shared workspace. The footer credits Lance Roberts.
 
 The name and filters are stored in the browser. Each browser profile gets its own mock purchase amounts from a locally stored seed. The amounts stay consistent across reloads and offline use in that profile.
 
