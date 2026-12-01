@@ -29,9 +29,6 @@ jobs:
         run: |
           set -euo pipefail
           docker run --detach --name randwise-ci --publish 127.0.0.1:8080:8080 randwise:ci
-          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-max-time 20 \
-            http://127.0.0.1:8080/healthz | grep -Fx ok
-          test "$(docker exec randwise-ci id -u)" -ne 0
           for _ in {1..45}; do
             health="$(docker inspect --format '{{.State.Health.Status}}' randwise-ci)"
             if [[ "$health" == healthy ]]; then break; fi
@@ -39,6 +36,8 @@ jobs:
             sleep 1
           done
           test "$health" = healthy
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/healthz | grep -Fx ok
+          test "$(docker exec randwise-ci id -u)" -ne 0
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
