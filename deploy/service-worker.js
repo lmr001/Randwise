@@ -1,5 +1,7 @@
 const { cacheName, urls } = /* app shell */ null;
-const cachePrefix = 'daymark-shell-';
+const cachePrefix = 'randwise-shell-';
+const metadataCache = 'randwise-release-state';
+const previousReleaseKey = '/.randwise-previous-release';
 const activeReleaseKey = '/.randwise-active-release';
 
 self.addEventListener('install', event => {
@@ -21,12 +23,16 @@ self.addEventListener('message', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const metadata = await caches.open('randwise-release-state');
+    const metadata = await caches.open(metadataCache);
     const lastActive = await (await metadata.match(activeReleaseKey))?.text();
-    const previous = (await caches.keys()).filter(key => key.startsWith(cachePrefix) && key !== cacheName);
-    // Retain the last active build even after a rollback has changed activation order.
+    const lastRetained = await (await metadata.match(previousReleaseKey))?.text();
+    const previous = (await caches.keys()).filter(key =>
+      key !== cacheName && (key.startsWith(cachePrefix) || key === lastActive || key === lastRetained));
+    // Explicit markers preserve the previous build across rollbacks and namespace changes.
     const retain = previous.includes(lastActive) ? lastActive : previous.at(-1);
     await metadata.put(activeReleaseKey, new Response(cacheName));
+    if (retain) await metadata.put(previousReleaseKey, new Response(retain));
+    else await metadata.delete(previousReleaseKey);
     await Promise.all(previous.filter(key => key !== retain).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -51,9 +57,10 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
 
       if (url.pathname.startsWith('/assets/')) {
-        const builds = (await caches.keys()).filter(key => key.startsWith(cachePrefix) && key !== cacheName);
-        for (const build of builds.reverse()) {
-          const asset = await caches.match(request, { cacheName: build });
+        const metadata = await caches.open(metadataCache);
+        const previous = await (await metadata.match(previousReleaseKey))?.text();
+        if (previous) {
+          const asset = await caches.match(request, { cacheName: previous });
           if (asset) return asset;
         }
       }

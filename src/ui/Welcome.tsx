@@ -44,7 +44,7 @@ export function Welcome({ initialName, purchases, onContinue, onDismiss }: Welco
       <main className="welcome-screen">
         <div className="welcome-card">
           <div className="welcome-brand">
-            <img src="/daymark.svg" alt="" width="36" height="36" /> Randwise
+            <img src="/randwise.svg" alt="" width="36" height="36" /> Randwise
           </div>
           <div className="welcome-copy">
             <h1 ref={heading} tabIndex={-1}>Welcome to Randwise</h1>

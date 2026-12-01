@@ -10,7 +10,7 @@ let browser;
 let baseUrl;
 
 before(async () => {
-  const deployedUrl = process.env.DAYMARK_BASE_URL;
+  const deployedUrl = process.env.RANDWISE_BASE_URL;
   if (deployedUrl) {
     baseUrl = new URL(deployedUrl).origin;
   } else {
@@ -342,13 +342,13 @@ test('the dashboard names the comparison month and explains missing history', as
 test('Home Screen metadata is served and preferences survive an offline relaunch', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
-    const manifestResponse = await fetch(`${baseUrl}/daymark.webmanifest`);
+    const manifestResponse = await fetch(`${baseUrl}/randwise.webmanifest`);
     assert.match(manifestResponse.headers.get('content-type'), /^application\/manifest\+json/);
     const manifest = await manifestResponse.json();
     assert.equal(manifest.short_name, 'Randwise');
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.start_url, '/');
-    for (const { src } of [...manifest.icons, { src: '/daymark-180.png' }]) {
+    for (const { src } of [...manifest.icons, { src: '/randwise-180.png' }]) {
       const icon = await fetch(baseUrl + src);
       assert.equal(icon.status, 200);
       assert.equal(icon.headers.get('content-type'), 'image/png');
@@ -396,6 +396,22 @@ test('the demo opens directly and the optional welcome can be skipped', async ()
   }
 });
 
+test('renaming the stored settings preserves the selected month and merchant', async () => {
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true });
+  try {
+    await page.addInitScript(() => {
+      localStorage.setItem('previous.preferences.v1', JSON.stringify({ period: '2026-09', search: 'Checkers' }));
+    });
+    await page.goto(baseUrl + '#transactions');
+    await page.getByText('1 of 13 purchases', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('Period').locator('option:checked').innerText(), 'September 2026');
+    assert.equal(await page.getByRole('searchbox').inputValue(), 'Checkers');
+    assert.ok(await page.evaluate(() => localStorage.getItem('randwise.preferences.v1')));
+  } finally {
+    await page.close();
+  }
+});
+
 test('a failed chart download leaves weekly controls and the ledger usable and reload recovers', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   try {
@@ -434,7 +450,8 @@ test('a failed update keeps the current release; upgrade and rollback keep their
       response.end(home.replace('<title>', `<title>Release ${release.toUpperCase()} | `));
     } else if (path === '/service-worker.js') {
       response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' });
-      response.end(worker.replace(/"cacheName":"[^"]+"/, `"cacheName":"daymark-shell-release-${release}"`)
+      const namespace = release === 'a' ? 'previous-brand-shell' : 'randwise-shell';
+      response.end(worker.replace(/"cacheName":"[^"]+"/, `"cacheName":"${namespace}-release-${release}"`)
         .replace('"urls":["/"', `"urls":["/","${marker}"`));
     } else if (path.startsWith('/assets/release-')) {
       response.writeHead(path === marker && !interrupt ? 200 : 404, { 'Content-Type': 'text/javascript' });

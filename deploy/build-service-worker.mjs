@@ -15,5 +15,5 @@ for (const path of urls) {
   hash.update(path).update(await readFile(new URL(path.slice(1), dist)));
 }
 
-const shell = { cacheName: `daymark-shell-${hash.digest('hex').slice(0, 16)}`, urls: ['/', ...urls] };
+const shell = { cacheName: `randwise-shell-${hash.digest('hex').slice(0, 16)}`, urls: ['/', ...urls] };
 await writeFile(new URL('service-worker.js', dist), template.replace('/* app shell */ null', JSON.stringify(shell)));

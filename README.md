@@ -56,7 +56,7 @@ npm run test:e2e
 
 Domain tests cover totals, date boundaries, missing and zero baselines, filter intersection, and seeded mock data. Browser tests cover onboarding and replay, saved names and amounts, chart breakdowns, Black Friday, filtering and pagination, responsive navigation, the footer, and offline reopening.
 
-The browser suite starts a production server on an available loopback port by default. Set `PLAYWRIGHT_CHROME_EXECUTABLE` to use an installed Chromium browser. To test an already-running production build, set `DAYMARK_BASE_URL=http://127.0.0.1:8080`. The offline test needs a secure browser context, which includes loopback.
+The browser suite starts a production server on an available loopback port by default. Set `PLAYWRIGHT_CHROME_EXECUTABLE` to use an installed Chromium browser. To test an already-running production build, set `RANDWISE_BASE_URL=http://127.0.0.1:8080`. The offline test needs a secure browser context, which includes loopback.
 
 ## Run with Docker
 

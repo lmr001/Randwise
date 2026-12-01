@@ -6,11 +6,24 @@ interface Preferences {
   search?: string;
 }
 
-const key = 'daymark.preferences.v1';
+const preferenceVersion = '.preferences.v1';
+const key = 'randwise' + preferenceVersion;
+
+function readStoredPreferences() {
+  const current = localStorage.getItem(key);
+  if (current !== null) return current;
+
+  // Restore an older dashboard's saved view on this origin when its key is unambiguous.
+  const previousKeys = Object.keys(localStorage).filter(candidate => candidate.endsWith(preferenceVersion));
+  if (previousKeys.length !== 1) return null;
+  const previous = localStorage.getItem(previousKeys[0]);
+  const value = JSON.parse(previous ?? 'null') as { period?: unknown } | null;
+  return typeof value?.period === 'string' && /^\d{4}-\d{2}$/.test(value.period) ? previous : null;
+}
 
 export function readPreferences(): Preferences {
   try {
-    const stored = JSON.parse(localStorage.getItem(key) ?? '{}') as unknown;
+    const stored = JSON.parse(readStoredPreferences() ?? '{}') as unknown;
     if (typeof stored !== 'object' || stored === null) return {};
 
     const values = stored as Record<string, unknown>;
