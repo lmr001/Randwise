@@ -38,7 +38,7 @@ flowchart LR
 | Share one React app across layouts | The phone and desktop flows use the same rules, filters, and accessible controls. | Browser behavior and installation vary by device. Home Screen behavior still needs a physical iPhone check, and offline use on an iPhone requires HTTPS. |
 | Lazy-load ECharts and keep exact totals in HTML | The chart supports interactive filtering while keyboard users retain direct access to the values. The chart code loads separately. If it fails to load or initialise, the weekly list and ledger still work and the user can reload. | The chart chunk is about 500 kB minified and 169 kB gzipped. A simple SVG or native control implementation would reduce the transfer size at the cost of owning more interaction code. |
 | Cache coherent releases with explicit activation | A partially downloaded build cannot replace the active application. One retained prior cache helps older tabs finish fingerprinted requests. | Keeps up to two working releases cached, and visitors with an open tab choose when to reload into an update. |
-| Package the static server in Docker and test it over HTTP | The release path has repeatable build commands, a defined runtime user, and browser tests that can target the shipped server. | The Docker build and browser workflow still need their first run on a Docker-enabled machine or GitHub runner. |
+| Package the static server in Docker and test it over HTTP | The release path has repeatable build commands, a defined runtime user, and browser tests that can target the shipped server. | The verified build used an Ubuntu GitHub runner and Chromium. Native iPhone Safari remains a separate verification path. |
 
 ## Software principles in practice
 
@@ -48,7 +48,7 @@ flowchart LR
 
 **Keep derived values consistent.** Purchase records are the source of truth. The app computes totals and filtered rows from those records. It saves selections and a dataset seed on the device. The seed regenerates the same amounts on launch, including offline.
 
-**Test at the interface.** Unit tests use known numeric results and cover date boundaries, missing and zero baselines, and filter intersection. Browser tests cover welcome timing and replay, profile isolation, chart and Black Friday reconciliation, responsive navigation, and an offline relaunch. CI is configured to exercise those checks against the production image.
+**Test at the interface.** Unit tests use known numeric results and cover date boundaries, missing and zero baselines, and filter intersection. Browser tests cover welcome timing and replay, profile isolation, chart and Black Friday reconciliation, responsive navigation, and an offline relaunch. CI exercises those checks against the production image. The [verified run for commit `6dc8d3e`](https://github.com/lmr001/Randwise/actions/runs/46632534127) records the clean build, runtime checks, and passing Chromium suite.
 
 ## How I’d present it in an interview
 

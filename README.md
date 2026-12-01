@@ -67,7 +67,7 @@ docker run --rm -p 8080:8080 randwise
 
 Open http://localhost:8080. The multi-stage image builds the app and runs it as a non-root user. The static server revalidates the HTML entry point, caches fingerprinted bundles, and provides a container health check.
 
-The [GitHub Actions workflow](.github/workflows/verify.yml) builds the image, checks the health endpoint and runtime user, and runs the browser suite against the container. A successful run writes a commit-linked summary with the image ID, runtime UID, health status, and browser result. Docker execution and hosted CI still need their first verified run on a Docker-enabled machine or runner.
+The [GitHub Actions workflow](.github/workflows/verify.yml) builds the image, checks the health endpoint and runtime user, and runs the browser suite against the container. A successful run writes a commit-linked summary with the image ID, runtime UID, health status, and browser result. The [verified GitHub Actions run for commit `6dc8d3e`](https://github.com/lmr001/Randwise/actions/runs/46632534127) passed a clean Docker build, the non-root and health checks, 9 unit tests, and 14 Chromium tests against the running image.
 
 ## Recover from a chart failure or update
 
