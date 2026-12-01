@@ -83,7 +83,7 @@ h1, h2, p { margin: 0; }
   .restart-button { padding-inline: 0; }
   .restart-button span { display: none; }
 }
-@media (min-width: 375px) and (max-width: 640px) {
+@media (min-width: 400px) and (max-width: 640px) {
   .restart-button[data-personalised="false"] { gap: 4px; padding-inline: 4px; font-size: 12px; }
   .restart-button[data-personalised="false"] span { display: inline; }
 }
