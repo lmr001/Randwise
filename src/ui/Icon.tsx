@@ -12,6 +12,7 @@ const paths = {
   chevron: 'm6 9 6 6 6-6',
   check: 'm5 12 4 4L19 6',
   thumbsUp: 'M7 10v10H3V10h4Zm0 9h11a2 2 0 0 0 2-1.6l1.3-6A2 2 0 0 0 19.4 9H15V5a2 2 0 0 0-2-2l-6 7',
+  profile: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   restart: 'M4 4v6h6M4.8 10a8 8 0 1 1 .8 7',
   groceries: 'M3 9h18l-2 11H5L3 9Zm4 0 3-5m7 5-3-5M9 13v3m6-3v3',
   shopping: 'M5 7h14l2 14H3L5 7Zm4 2V6a3 3 0 0 1 6 0v3',

@@ -83,6 +83,10 @@ h1, h2, p { margin: 0; }
   .restart-button { padding-inline: 0; }
   .restart-button span { display: none; }
 }
+@media (min-width: 375px) and (max-width: 640px) {
+  .restart-button[data-personalised="false"] { gap: 4px; padding-inline: 4px; font-size: 12px; }
+  .restart-button[data-personalised="false"] span { display: inline; }
+}
 .sample-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .sample-badge > span { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-red); }
 .mobile-dock, .transactions-title, .overview-ledger-link { display: none; }
@@ -483,4 +487,27 @@ h2 { font-size: 18px; font-weight: 725; line-height: 1.25; letter-spacing: -0.02
   .event-heading h2 { font-size: 15px; }
   .event-total { font-size: 14px; }
   .event-link { grid-column: 1 / -1; min-height: 48px; }
+}
+
+.chart-recovery {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--color-base-200);
+  color: var(--muted);
+  font-size: 14px;
+}
+.chart-recovery .btn, .release-notice .btn { min-height: 44px; color: var(--accent); }
+.release-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 4px 12px;
+  background: var(--tint);
+  font-size: 14px;
 }

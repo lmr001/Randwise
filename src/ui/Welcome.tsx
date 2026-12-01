@@ -10,9 +10,10 @@ interface WelcomeProps {
   initialName: string;
   purchases: readonly Purchase[];
   onContinue: (name: string) => void;
+  onDismiss: () => void;
 }
 
-export function Welcome({ initialName, purchases, onContinue }: WelcomeProps) {
+export function Welcome({ initialName, purchases, onContinue, onDismiss }: WelcomeProps) {
   const [name, setName] = useState(initialName);
   const heading = useRef<HTMLHeadingElement>(null);
   const [sorting, setSorting] = useState(false);
@@ -59,6 +60,10 @@ export function Welcome({ initialName, purchases, onContinue }: WelcomeProps) {
               onChange={event => setName(event.target.value)} />
             <button className="btn btn-primary" type="submit" aria-disabled={sorting}>
               {sorting ? 'Opening Randwise…' : 'Continue'}
+            </button>
+            <button className="btn btn-ghost" type="button"
+              onClick={() => sorting ? onContinue(name.trim()) : onDismiss()}>
+              {sorting ? 'Skip animation' : 'Back to demo'}
             </button>
             <p role="status">{sorting ? 'Organising sample purchases by category.' : 'Your name is saved on this device.'}</p>
           </form>

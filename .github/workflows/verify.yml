@@ -23,7 +23,7 @@ jobs:
       - run: npm test
 
       - name: Build production image
-        run: docker build --pull --tag randwise:ci .
+        run: docker build --pull --no-cache --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag randwise:ci .
 
       - name: Start and smoke-test container
         run: |
@@ -32,6 +32,13 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-max-time 20 \
             http://127.0.0.1:8080/healthz | grep -Fx ok
           test "$(docker exec randwise-ci id -u)" -ne 0
+          for _ in {1..45}; do
+            health="$(docker inspect --format '{{.State.Health.Status}}' randwise-ci)"
+            if [[ "$health" == healthy ]]; then break; fi
+            if [[ "$health" == unhealthy ]]; then exit 1; fi
+            sleep 1
+          done
+          test "$health" = healthy
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -40,6 +47,17 @@ jobs:
         env:
           DAYMARK_BASE_URL: http://127.0.0.1:8080
         run: npm run test:e2e
+
+      - name: Record verified build and runtime
+        run: |
+          {
+            printf '## Randwise container verification\n\n'
+            printf -- '- Commit: `%s`\n' "$GITHUB_SHA"
+            printf -- '- Image: `%s`\n' "$(docker image inspect --format '{{.Id}}' randwise:ci)"
+            printf -- '- Runtime UID: `%s`\n' "$(docker exec randwise-ci id -u)"
+            printf -- '- Container health: `%s`\n' "$(docker inspect --format '{{.State.Health.Status}}' randwise-ci)"
+            printf -- '- Clean build, unit tests, and Chromium suite: passed\n'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show container logs on failure
         if: failure()

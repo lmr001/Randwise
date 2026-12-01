@@ -4,12 +4,18 @@ Randwise is a personal spending dashboard with synthetic South African purchases
 
 ## Use the dashboard
 
-- **Get started.** Enter a name and select **Continue**. A 6.5-second animation moves nine sample receipts from mixed stacks directly into category trays. Each arrival updates the running total. A pulsing thumbs-up stays on screen for about two seconds after the last receipt lands. With reduced motion enabled, the dashboard opens immediately.
+- **Get started.** The sample dashboard opens immediately. Choose **Personalise demo** in the header to enter a name and play the optional welcome. A 6.5-second animation moves nine sample receipts from mixed stacks directly into category trays. Each arrival updates the running total. A pulsing thumbs-up stays on screen for about two seconds after the last receipt lands. Use **Back to demo** to leave the form or **Skip animation** to continue immediately. Reduced motion also skips the animation.
 - **Review a month.** The Overview shows total spending, purchase count, top category, and a comparison with the preceding calendar month. Weekly bars are stacked by category. Select a bar segment or a row under **View weekly totals** to see that week’s exact category amounts and filter its purchases.
 - **Explore Black Friday.** In November 2026, select **View Black Friday purchases** to open the six sample purchases from 27 November. The card total uses the same purchases shown in the ledger.
 - **Find purchases.** Search by merchant, choose a category, and page through the results. Category and merchant filters can combine with a chart week or the Black Friday date. **Clear filters** restores the full month’s ledger. The summary and charts continue to describe the full month.
 - **Replay the welcome.** Select **Restart** in the header or the circular arrow on a phone. You can keep or edit your name, then select **Continue** to replay the welcome. Your month, filters, and mock purchase amounts carry over.
 - **Switch screens.** On phones, a floating bottom dock switches between Overview and Transactions and highlights the active destination. On tablets and desktop, the persistent top bar jumps between sections in a shared workspace. The footer credits Lance Roberts.
+
+### Two-minute demo
+
+1. Open the dashboard and stay on November 2026. Open **View Black Friday purchases** to see the six purchases behind the event total.
+2. Return to **Overview**. Select a segment of a weekly bar or open **View weekly totals** and choose a week. Review the exact category breakdown and the matching transactions.
+3. Switch to August to see how missing comparison history is handled. Use **Personalise demo** to try the receipt animation if you want to see it.
 
 The name and filters are stored in the browser. Each browser profile gets its own mock purchase amounts from a locally stored seed. The amounts stay consistent across reloads and offline use in that profile.
 
@@ -61,7 +67,13 @@ docker run --rm -p 8080:8080 randwise
 
 Open http://localhost:8080. The multi-stage image builds the app and runs it as a non-root user. The static server revalidates the HTML entry point, caches fingerprinted bundles, and provides a container health check.
 
-The [GitHub Actions workflow](.github/workflows/verify.yml) builds the image, checks the health endpoint and runtime user, and runs the browser suite against the container. Docker execution and hosted CI still need their first verified run on a Docker-enabled machine or runner.
+The [GitHub Actions workflow](.github/workflows/verify.yml) builds the image, checks the health endpoint and runtime user, and runs the browser suite against the container. A successful run writes a commit-linked summary with the image ID, runtime UID, health status, and browser result. Docker execution and hosted CI still need their first verified run on a Docker-enabled machine or runner.
+
+## Recover from a chart failure or update
+
+If the chart cannot display, use **View weekly totals** to keep filtering purchases and seeing the category breakdown. **Reload Randwise** retries the chart through a fresh navigation while keeping saved preferences.
+
+On a secure origin, the active service worker serves a matching app shell and assets. A new worker waits until its complete build is cached. **Reload to update** switches to that build. One previous cache is retained for tabs that still request earlier fingerprinted assets. The browser suite exercises a failed install, an upgrade with an older tab open, offline reopening, and rollback.
 
 ## Project structure
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 
@@ -42,15 +43,15 @@ const displayedCents = text => Number(text.replace(/\D/g, ''));
 async function openDashboard(page, hash = '', month = 'October 2026') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(baseUrl + hash);
-  await page.getByLabel('What should we call you?').fill('Nandi');
-  await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Period').selectOption({ label: month });
 }
 
-test('first launch sorts sample receipts and remembers the visitor name', async () => {
+test('optional welcome sorts sample receipts and remembers the visitor name', async () => {
   const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
   try {
     await page.goto(baseUrl);
+    await page.getByRole('heading', { name: 'Spending overview', level: 1 }).waitFor();
+    await page.getByRole('button', { name: 'Personalise demo' }).tap();
     const name = page.getByLabel('What should we call you?');
     await name.fill('  Aisha  ');
     const slips = await page.locator('.startup-slip strong').allTextContents();
@@ -91,6 +92,10 @@ test('restart returns to the welcome without changing saved spending or filters'
   const page = await browser.newPage({ viewport: { width: 320, height: 750 }, isMobile: true, hasTouch: true });
   try {
     await openDashboard(page, '', 'September 2026');
+    await page.getByRole('button', { name: 'Personalise demo' }).tap();
+    await page.getByLabel('What should we call you?').fill('Nandi');
+    await page.getByRole('button', { name: 'Continue' }).tap();
+    await page.getByRole('heading', { name: 'Welcome back, Nandi' }).waitFor();
     const monthlySpend = await page.locator('.summary-primary .metric-value').innerText();
     await page.getByRole('link', { name: 'Transactions', exact: true }).tap();
     await page.getByRole('searchbox', { name: 'Search merchants' }).fill('Checkers');
@@ -161,7 +166,7 @@ test('period, chart filter, search, empty state and pagination agree', async () 
   try {
     await openDashboard(page);
     await page.reload();
-    await page.getByRole('heading', { name: 'Welcome back, Nandi', level: 1 }).waitFor();
+    await page.getByRole('heading', { name: 'Spending overview', level: 1 }).waitFor();
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').textContent(), 'Skip to main content');
     assert.equal(await page.getByRole('row').count(), 7);
@@ -295,7 +300,7 @@ test('mobile dock switches screens and desktop keeps both sections available', a
     const overview = page.locator('#overview');
     const transactions = page.locator('#transactions');
     await overview.waitFor();
-    await page.getByRole('heading', { name: 'Welcome back, Nandi', level: 1 }).waitFor();
+    await page.getByRole('heading', { name: 'Spending overview', level: 1 }).waitFor();
     await transactions.waitFor({ state: 'hidden' });
     await nav.getByRole('link', { name: 'Transactions' }).tap();
     await transactions.waitFor();
@@ -368,5 +373,143 @@ test('Home Screen metadata is served and preferences survive an offline relaunch
     await offline.locator('.weekly-chart svg').waitFor({ timeout: 5_000 });
   } finally {
     await context.close();
+  }
+});
+
+test('the demo opens directly and the optional welcome can be skipped', async () => {
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+  try {
+    await page.goto(baseUrl);
+    await page.getByRole('heading', { name: 'Spending overview' }).waitFor();
+    await page.getByRole('link', { name: 'View Black Friday purchases' }).tap();
+    await page.getByText('6 of 26 purchases', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Personalise demo' }).tap();
+    await page.getByRole('button', { name: 'Back to demo' }).tap();
+    await page.getByRole('heading', { name: 'Spending overview' }).waitFor();
+    await page.getByRole('button', { name: 'Personalise demo' }).tap();
+    await page.getByLabel('What should we call you?').fill('Lance');
+    await page.getByRole('button', { name: 'Continue' }).tap();
+    await page.getByRole('button', { name: 'Skip animation' }).tap();
+    await page.getByRole('heading', { name: 'Welcome back, Lance' }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test('a failed chart download leaves weekly controls and the ledger usable and reload recovers', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    const blockChart = /\/assets\/WeeklyChart-[^/]+\.js$/;
+    await page.route(blockChart, route => route.abort('failed'));
+    await openDashboard(page);
+    await page.getByText('The chart couldn’t load.', { exact: false }).waitFor();
+    await page.getByText('Total spent', { exact: true }).waitFor();
+    await page.getByText('View weekly totals').click();
+    await page.locator('.weekly-details').getByRole('button', { name: /^1–7 Oct/ }).click();
+    await page.getByText('7 of 24 purchases', { exact: true }).waitFor();
+    await page.getByRole('region', { name: 'Weekly spending breakdown' }).waitFor();
+    await page.getByRole('rowheader', { name: /Checkers/ }).first().waitFor();
+
+    await page.unroute(blockChart);
+    await page.getByRole('button', { name: 'Reload Randwise' }).click();
+    await page.locator('.weekly-chart svg').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Reload Randwise' }).count(), 0);
+    await page.getByText('7 of 24 purchases', { exact: true }).waitFor();
+  } finally {
+    await context.close();
+  }
+});
+
+test('a failed update keeps the current release; upgrade and rollback keep their matching assets', async () => {
+  const worker = await (await fetch(baseUrl + '/service-worker.js')).text();
+  const home = await (await fetch(baseUrl + '/')).text();
+  let release = 'a';
+  let interrupt = false;
+  const server = createServer(async (request, response) => {
+    const path = new URL(request.url, baseUrl).pathname;
+    const marker = `/assets/release-${release}.js`;
+    if (path === '/') {
+      response.writeHead(200, { 'Content-Type': 'text/html' });
+      response.end(home.replace('<title>', `<title>Release ${release.toUpperCase()} | `));
+    } else if (path === '/service-worker.js') {
+      response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' });
+      response.end(worker.replace(/"cacheName":"[^"]+"/, `"cacheName":"daymark-shell-release-${release}"`)
+        .replace('"urls":["/"', `"urls":["/","${marker}"`));
+    } else if (path.startsWith('/assets/release-')) {
+      response.writeHead(path === marker && !interrupt ? 200 : 404, { 'Content-Type': 'text/javascript' });
+      response.end(path === marker && !interrupt ? `/* release ${release} */` : '');
+    } else {
+      try {
+        const upstream = await fetch(baseUrl + path);
+        response.writeHead(upstream.status, { 'Content-Type': upstream.headers.get('Content-Type') ?? 'text/plain' });
+        response.end(Buffer.from(await upstream.arrayBuffer()));
+      } catch {
+        response.writeHead(502).end();
+      }
+    }
+  });
+
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const rolloutUrl = `http://127.0.0.1:${server.address().port}/`;
+  const context = await browser.newContext();
+  try {
+    const first = await context.newPage();
+    await first.goto(rolloutUrl);
+    await first.getByRole('heading', { name: 'Spending overview' }).waitFor();
+    await first.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await first.getByLabel('Period').selectOption({ label: 'October 2026' });
+
+    release = 'b';
+    interrupt = true;
+    const failedState = await first.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const failure = new Promise(resolve => registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'redundant' || worker.state === 'installed') resolve(worker.state);
+        });
+      }, { once: true }));
+      await registration.update();
+      return failure;
+    });
+    assert.equal(failedState, 'redundant');
+    await first.reload();
+    assert.match(await first.title(), /^Release A/);
+
+    interrupt = false;
+    await first.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    const update = first.getByRole('button', { name: 'Reload to update' });
+    await update.waitFor();
+    const second = await context.newPage();
+    await second.goto(rolloutUrl);
+    assert.match(await second.title(), /^Release A/);
+    await update.click();
+    await first.waitForFunction(() => document.title.startsWith('Release B'));
+    await first.getByText('Spending for 1–31 October 2026', { exact: true }).waitFor();
+    assert.equal(await second.evaluate(() => fetch('/assets/release-a.js').then(res => res.text())), '/* release a */');
+
+    await context.setOffline(true);
+    await first.reload();
+    assert.match(await first.title(), /^Release B/);
+    await first.locator('.weekly-chart svg').waitFor();
+    await context.setOffline(false);
+
+    release = 'a';
+    await first.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await update.click();
+    await first.waitForFunction(() => document.title.startsWith('Release A'));
+    await first.locator('.weekly-chart svg').waitFor();
+
+    release = 'c';
+    await first.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await update.click();
+    await first.waitForFunction(() => document.title.startsWith('Release C'));
+    assert.equal(await second.evaluate(() => fetch('/assets/release-a.js').then(res => res.text())), '/* release a */');
+    assert.equal(await second.evaluate(() => fetch('/assets/release-b.js').then(res => res.status)), 404);
+  } finally {
+    await context.close();
+    await new Promise(resolve => server.close(resolve));
   }
 });

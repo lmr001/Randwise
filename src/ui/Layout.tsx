@@ -20,7 +20,8 @@ function SampleBadge() {
   return <span className="sample-badge"><span aria-hidden="true" />Sample data</span>;
 }
 
-export function Layout({ children, onRestart }: { children: ReactNode; onRestart: () => void }) {
+export function Layout({ children, onRestart, personalised }: { children: ReactNode; onRestart: () => void; personalised: boolean }) {
+  const welcomeAction = personalised ? 'Restart welcome' : 'Personalise demo';
   const getActive = () => location.hash === '#transactions' ? 'transactions' : 'overview';
   const [active, setActive] = useState(getActive);
 
@@ -54,9 +55,10 @@ export function Layout({ children, onRestart }: { children: ReactNode; onRestart
             <div className="web-nav"><Navigation active={active} /></div>
             <div className="header-actions">
               <SampleBadge />
-              <button className="btn btn-ghost restart-button" type="button" aria-label="Restart welcome"
-                title="Restart welcome" onClick={onRestart}>
-                <Icon name="restart" size={18} /><span>Restart</span>
+              <button className="btn btn-ghost restart-button" data-personalised={personalised} type="button" aria-label={welcomeAction}
+                title={welcomeAction} onClick={onRestart}>
+                <Icon name={personalised ? 'restart' : 'profile'} size={18} />
+                <span>{personalised ? 'Restart' : 'Personalise'}</span>
               </button>
             </div>
           </div>

@@ -2,10 +2,10 @@
 
 Randwise is a personal spending dashboard for a South African customer. Lead with the selected period’s total and let customers trace that figure through spending over time, categories, and individual purchases. Use the product name in the shell and a first-name welcome as the Overview heading. Keep “Sample data” visible in the shell.
 
-## First launch and restart
+## Demo and optional welcome
 
-- Ask what to call the customer and save the submitted name locally. Use it in the Overview heading. Returning customers open the dashboard directly.
-- On **Continue**, run a 6.5-second CSS sequence. Nine sample slips lift from mixed stacks and travel directly to the matching category trays. Each arrival increases its category’s running total. Once the last receipt lands, an ice-blue thumbs-up pulses once with rays around it and stays visible for about two seconds. Use actual amounts from the profile’s mock dataset. With reduced motion enabled, show the static illustration and open the dashboard immediately on submission.
+- Open the sample dashboard directly for every visitor. **Personalise demo** opens the optional name form for a new profile, and **Restart** reopens it for a named profile. Save any submitted name locally for the Overview heading.
+- On **Continue**, run a 6.5-second CSS sequence. Nine sample slips lift from mixed stacks and travel directly to the matching category trays. Each arrival increases its category’s running total. Once the last receipt lands, an ice-blue thumbs-up pulses once with rays around it and stays visible for about two seconds. Use actual amounts from the profile’s mock dataset. Allow **Back to demo** before submitting, and **Skip animation** after submitting. Reduced motion bypasses the sequence.
 - The header’s **Restart** button uses a circular arrow on smaller screens. It returns to the welcome with the existing name prefilled and preserves the dataset, selected month, and filters. The dashboard reopens at Overview.
 - The welcome and dashboard footers show **© 2026 Randwise** and **Created by Lance Roberts**. On phones, leave enough clearance below the footer for the dock and safe area.
 
@@ -72,5 +72,6 @@ Use a clean system sans stack, a responsive 30–44 px welcome heading, and tabu
 
 - Period changes update the date range, comparison, total, count, category amounts, chart and ledger together. Week, event date, category, and merchant filters affect the ledger. A week and an event date are alternative date filters. Selecting Black Friday opens the six purchases from 27 November and clears the other ledger filters. Display the result count, a clear filter action where appropriate, and a plain empty-state message.
 - Category bars can filter the ledger through keyboard-operable buttons. Use a pressed state and visible selected styling, with a text label and amount. Keep focus on the selected button so filtering does not unexpectedly relocate the customer.
+- Keep the weekly list and ledger usable if the chart fails. Offer **Reload Randwise** to recover the chart and **Reload to update** once a complete replacement release is available.
 - Mark up labeled sections, semantic controls and table headers. Include a skip link, visible keyboard focus, and a polite announcement for result count changes. Ensure controls are at least 44 px tall and do not rely on hover to disclose financial values.
 - Verify at 320, 768 and 1440 px. Check that no page-wide horizontal overflow appears and that all filters, navigation, chart values and empty-state actions work by keyboard.
