@@ -23,10 +23,6 @@ export function ReceiptSorter({ purchases, sorting }: SorterProps) {
 
   return (
     <div className="slip-stage" data-sorting={sorting} aria-hidden="true">
-      <div className="sort-status">
-        <span><i /> Receipt sorter</span>
-        <span data-testid="sort-progress">{sorting ? `${settled.size} / ${queue.length} sorted` : `${queue.length} sample slips`}</span>
-      </div>
       <div className="sort-machine">
         {queue.map((slip, index) => {
           const lane = categories.findIndex(category => category === slip.category);

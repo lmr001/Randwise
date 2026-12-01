@@ -5,7 +5,7 @@ Randwise is a personal spending dashboard for a South African customer. Lead wit
 ## First launch and restart
 
 - Ask what to call the customer and save the submitted name locally. Use it in the Overview heading. Returning customers open the dashboard directly.
-- On **Continue**, run a five-second CSS sequence. Nine sample slips lift from mixed stacks and travel directly to the matching category trays. Each arrival increases the running total and sorted count. Use actual amounts from the profile’s mock dataset. With reduced motion enabled, show the static illustration and open the dashboard immediately on submission.
+- On **Continue**, run a five-second CSS sequence. Nine sample slips lift from mixed stacks and travel directly to the matching category trays. Each arrival increases its category’s running total. Use actual amounts from the profile’s mock dataset. With reduced motion enabled, show the static illustration and open the dashboard immediately on submission.
 - The header’s **Restart** button uses a circular arrow on smaller screens. It returns to the welcome with the existing name prefilled and preserves the dataset, selected month, and filters. The dashboard reopens at Overview.
 - The welcome and dashboard footers show **© 2026 Randwise** and **Created by Lance Roberts**. On phones, leave enough clearance below the footer for the dock and safe area.
 

@@ -53,10 +53,16 @@ test('first launch sorts sample receipts and remembers the visitor name', async 
     await page.goto(baseUrl);
     const name = page.getByLabel('What should we call you?');
     await name.fill('  Aisha  ');
+    const slips = await page.locator('.startup-slip strong').allTextContents();
+    assert.equal(slips.length, 9);
+    const expected = slips.reduce((total, amount) => total + displayedCents(amount), 0);
     const started = performance.now();
     await page.getByRole('button', { name: 'Continue' }).tap();
     await page.getByText('Organising sample purchases by category.', { exact: true }).waitFor();
-    await page.getByTestId('sort-progress').filter({ hasText: '9 / 9 sorted' }).waitFor();
+    await page.waitForFunction(total => {
+      const amounts = [...document.querySelectorAll('.slip-destination strong')];
+      return amounts.reduce((sum, amount) => sum + Number(amount.textContent.replace(/\D/g, '')), 0) === total;
+    }, expected);
     await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
     const originalSpend = await page.locator('.summary-primary .metric-value').innerText();
     assert.ok(performance.now() - started >= 4900);
