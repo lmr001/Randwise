@@ -56,6 +56,7 @@ test('first launch sorts sample receipts and remembers the visitor name', async 
     const slips = await page.locator('.startup-slip strong').allTextContents();
     assert.equal(slips.length, 9);
     const expected = slips.reduce((total, amount) => total + displayedCents(amount), 0);
+    assert.equal(await page.locator('.sort-success').count(), 0);
     const started = performance.now();
     await page.getByRole('button', { name: 'Continue' }).tap();
     await page.getByText('Organising sample purchases by category.', { exact: true }).waitFor();
@@ -63,6 +64,7 @@ test('first launch sorts sample receipts and remembers the visitor name', async 
       const amounts = [...document.querySelectorAll('.slip-destination strong')];
       return amounts.reduce((sum, amount) => sum + Number(amount.textContent.replace(/\D/g, '')), 0) === total;
     }, expected);
+    await page.locator('.sort-success-badge').waitFor({ timeout: 1000 });
     await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
     const originalSpend = await page.locator('.summary-primary .metric-value').innerText();
     assert.ok(performance.now() - started >= 4900);

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Purchase } from '../domain/spending.ts';
+import { Icon } from './Icon.tsx';
 import { rand } from './format.ts';
 
 const categories = ['Groceries', 'Transport', 'Dining'] as const;
@@ -44,6 +45,14 @@ export function ReceiptSorter({ purchases, sorting }: SorterProps) {
             </div>
           );
         })}
+        {sorting && queue.length > 0 && settled.size === queue.length && (
+          <div className="sort-success">
+            <svg className="sort-rays" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <path d="M50 5v10m0 70v10M5 50h10m70 0h10M18 18l7 7m50 50 7 7m0-64-7 7M25 75l-7 7" />
+            </svg>
+            <div className="sort-success-badge"><Icon name="thumbsUp" size={29} /></div>
+          </div>
+        )}
         <div className="slip-results">
           {categories.map((category, lane) => {
             const received = groups[lane].filter(slip => settled.has(slip.id));
