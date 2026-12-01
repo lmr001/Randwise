@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react';
 import type { Purchase } from '../domain/spending.ts';
-import { Icon } from './Icon.tsx';
 import { rand } from './format.ts';
 
 const categories = ['Groceries', 'Transport', 'Dining'] as const;
@@ -29,26 +28,23 @@ export function ReceiptSorter({ purchases, sorting }: SorterProps) {
         <span data-testid="sort-progress">{sorting ? `${settled.size} / ${queue.length} sorted` : `${queue.length} sample slips`}</span>
       </div>
       <div className="sort-machine">
-        <div className="slip-funnel"><Icon name="funnel" size={53} /></div>
         {queue.map((slip, index) => {
           const lane = categories.findIndex(category => category === slip.category);
           const depth = Math.floor(index / categories.length);
+          const sourceLane = (lane + depth + 1) % categories.length;
           const timing = {
-            '--launch-delay': `${200 + index * 370}ms`,
-            '--lane-position': `${(lane + 0.5) * 100 / categories.length}%`,
-            '--lane-shift': `${(1 - lane) * 100 / categories.length}cqw`,
+            '--launch-delay': `${235 + index * 420}ms`,
+            '--source-position': `${(sourceLane + 0.5) * 100 / categories.length}%`,
+            '--destination-offset': `${(lane - sourceLane) * 100 / categories.length}cqw`,
             '--slip-depth': depth,
           } as CSSProperties;
 
           return (
             <div className="sort-route" style={timing} key={slip.id}>
-              <div className="startup-slip">
+              <div className="startup-slip" onAnimationEnd={() => settle(slip.id)}>
                 <span>{slip.merchant}</span>
                 <strong>{rand(slip.cents)}</strong>
               </div>
-              {sorting && (
-                <span className="funnel-amount" onAnimationEnd={() => settle(slip.id)}>{rand(slip.cents)}</span>
-              )}
             </div>
           );
         })}
@@ -56,7 +52,7 @@ export function ReceiptSorter({ purchases, sorting }: SorterProps) {
           {categories.map((category, lane) => {
             const received = groups[lane].filter(slip => settled.has(slip.id));
             return (
-              <div className="slip-destination" key={category} data-lane={lane}>
+              <div className="slip-destination" key={category} data-lane={lane} data-received={received.length > 0}>
                 <span>{category}</span>
                 <strong key={received.length}>{rand(received.reduce((total, slip) => total + slip.cents, 0))}</strong>
               </div>

@@ -6,7 +6,7 @@ I built Randwise for a customer-spending assessment. The brief called for a resp
 
 Randwise covers four months of synthetic South African purchases. A customer can choose a month, understand what drove spending, and trace an amount to the purchases behind it. The summary, stacked weekly chart, category totals, Black Friday spotlight, and ledger all derive from the same records. Black Friday opens the six purchases on 27 November. Week or event date filters can combine with category and merchant filters without changing the month-wide figures.
 
-The first-run welcome asks for a name, then uses a five-second receipt funnel to demonstrate the move from purchases to categories. Reduced motion skips that sequence. The Overview uses the saved name, and **Restart** lets the customer replay the welcome or edit the name while retaining their filters and amounts. On phones, Overview and Transactions have separate screens and persistent bottom navigation. Tablets and desktop use a shared workspace with a top bar. The Home Screen app can reopen offline after a successful first load on a secure origin.
+The first-run welcome asks for a name, then uses a five-second animation to sort sample receipts directly into category trays and update their totals. Reduced motion skips that sequence. The Overview uses the saved name, and **Restart** lets the customer replay the welcome or edit the name while retaining their filters and amounts. On phones, Overview and Transactions have separate screens and persistent bottom navigation. Tablets and desktop use a shared workspace with a top bar. The Home Screen app can reopen offline after a successful first load on a secure origin.
 
 ## Architecture
 
