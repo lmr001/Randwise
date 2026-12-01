@@ -4,7 +4,7 @@ import type { Purchase } from '../domain/spending.ts';
 import { ReceiptSorter } from './ReceiptSorter.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
 
-const sortingDuration = 5000;
+const welcomeDuration = 6500;
 
 interface WelcomeProps {
   initialName: string;
@@ -23,7 +23,7 @@ export function Welcome({ initialName, purchases, onContinue }: WelcomeProps) {
 
   useEffect(() => {
     if (!sorting) return;
-    const timer = window.setTimeout(() => onContinue(name.trim()), sortingDuration);
+    const timer = window.setTimeout(() => onContinue(name.trim()), welcomeDuration);
     return () => window.clearTimeout(timer);
   }, [name, onContinue, sorting]);
 

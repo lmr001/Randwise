@@ -65,9 +65,11 @@ test('first launch sorts sample receipts and remembers the visitor name', async 
       return amounts.reduce((sum, amount) => sum + Number(amount.textContent.replace(/\D/g, '')), 0) === total;
     }, expected);
     await page.locator('.sort-success-badge').waitFor({ timeout: 1000 });
+    const thumbsUpShown = performance.now();
     await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
     const originalSpend = await page.locator('.summary-primary .metric-value').innerText();
-    assert.ok(performance.now() - started >= 4900);
+    assert.ok(performance.now() - started >= 6400);
+    assert.ok(performance.now() - thumbsUpShown >= 1500);
     await page.reload();
     await page.getByRole('heading', { name: 'Welcome back, Aisha' }).waitFor();
     assert.equal(await name.count(), 0);

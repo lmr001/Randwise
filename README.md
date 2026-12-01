@@ -4,7 +4,7 @@ Randwise is a personal spending dashboard with synthetic South African purchases
 
 ## Use the dashboard
 
-- **Get started.** Enter a name and select **Continue**. A five-second animation moves nine sample receipts from mixed stacks directly into category trays. Each arrival updates the running total. With reduced motion enabled, the dashboard opens immediately.
+- **Get started.** Enter a name and select **Continue**. A 6.5-second animation moves nine sample receipts from mixed stacks directly into category trays. Each arrival updates the running total. A pulsing thumbs-up stays on screen for about two seconds after the last receipt lands. With reduced motion enabled, the dashboard opens immediately.
 - **Review a month.** The Overview shows total spending, purchase count, top category, and a comparison with the preceding calendar month. Weekly bars are stacked by category. Select a bar segment or a row under **View weekly totals** to see that week’s exact category amounts and filter its purchases.
 - **Explore Black Friday.** In November 2026, select **View Black Friday purchases** to open the six sample purchases from 27 November. The card total uses the same purchases shown in the ledger.
 - **Find purchases.** Search by merchant, choose a category, and page through the results. Category and merchant filters can combine with a chart week or the Black Friday date. **Clear filters** restores the full month’s ledger. The summary and charts continue to describe the full month.
